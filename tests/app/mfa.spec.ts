@@ -72,6 +72,7 @@ test("a user enrolls an authenticator and signs in with a code, then a recovery 
   ).toBeVisible();
 
   // Enrollment, keyboard only.
+  await pressEnter(page, page.getByRole("button", { name: /^Account: / }));
   await pressEnter(
     page,
     page.getByRole("button", { name: "Account security", exact: true }),
@@ -159,6 +160,7 @@ test("a user enrolls an authenticator and signs in with a code, then a recovery 
   await expect(
     page.getByRole("heading", { name: "Overview", exact: true }),
   ).toBeVisible();
+  await pressEnter(page, page.getByRole("button", { name: /^Account: / }));
   await pressEnter(
     page,
     page.getByRole("button", { name: "Account security", exact: true }),

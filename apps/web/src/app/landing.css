@@ -730,3 +730,414 @@
     }
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Landing v2: centered, breathable, one idea per section.            */
+/* Scoped to .lx so the security page keeps its own layout.           */
+/* ------------------------------------------------------------------ */
+.lx {
+  padding: 0;
+}
+.lx .landing-shell {
+  min-height: 100dvh;
+  padding: 16px 48px 0;
+  border-radius: 0;
+  overflow-x: clip; /* decorative glows may extend past the edges */
+  background:
+    radial-gradient(
+      60% 46% at 50% 0%,
+      color-mix(in oklab, var(--color-glow) 22%, transparent),
+      transparent 72%
+    ),
+    var(--color-bg-canvas);
+}
+.lx .landing-header {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  min-height: 60px;
+  padding: 0 10px 0 20px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--color-bg-surface) 82%, transparent);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--shadow-border);
+}
+.lx .landing-header nav {
+  justify-content: center;
+  gap: 2px;
+}
+.lx .landing-header nav a:not(.button) {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 14px;
+}
+.lx-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+.lx-actions .theme-toggle {
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-text-secondary);
+}
+.lx-actions .button {
+  min-height: 40px;
+  padding: 0 20px;
+}
+
+/* hero */
+.lx-hero {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 88px 0 0;
+  text-align: center;
+}
+.lx-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 28px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-border);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+.lx-hero h1 {
+  max-width: 16ch;
+  margin: 0 auto;
+  font-size: clamp(2.5rem, 6.4vw, 4.75rem);
+  line-height: 1.02;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.lx-hero .hero-word {
+  display: inline-block;
+  margin-inline-end: 0.22em;
+}
+.lx-hero .hero-word:nth-last-child(-n + 4) {
+  color: var(--color-accent-text);
+}
+.lx-sub {
+  max-width: 44ch;
+  margin: 24px auto 36px;
+  color: var(--color-text-secondary);
+  font-size: 18px;
+  line-height: 1.55;
+}
+.lx-cta {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.lx-cta .button {
+  min-height: 48px;
+  padding: 0 26px;
+}
+.lx-stage {
+  position: relative;
+  margin: 72px auto 0;
+  max-width: 1040px;
+  text-align: left;
+}
+.lx-stage::before {
+  content: "";
+  position: absolute;
+  inset: 12% -6% -8%;
+  z-index: -1;
+  border-radius: 48px;
+  background: radial-gradient(
+    60% 60% at 50% 40%,
+    color-mix(in oklab, var(--color-glow) 30%, transparent),
+    transparent 75%
+  );
+  filter: blur(24px);
+}
+.lx-stage .pv-figure {
+  box-shadow: 0 40px 80px -40px rgb(11 26 51 / 0.45);
+}
+/* floating fact chips around the preview (decorative, inert) */
+.lx-stage .collage-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  margin: 0;
+  max-width: none;
+  pointer-events: none;
+}
+.lx-stage .collage {
+  display: block;
+  height: 100%;
+}
+.lx-stage .collage-card {
+  position: absolute;
+  width: 196px;
+  box-shadow:
+    var(--shadow-border),
+    0 24px 48px -24px rgb(11 26 51 / 0.35);
+}
+.lx-stage .collage-card:nth-child(1) {
+  left: -64px;
+  top: 14%;
+  translate: none;
+}
+.lx-stage .collage-card:nth-child(2) {
+  right: -64px;
+  top: 6%;
+  translate: none;
+}
+.lx-stage .collage-card:nth-child(3) {
+  right: 8%;
+  bottom: -36px;
+  translate: none;
+}
+@media (max-width: 1240px) {
+  .lx-stage .collage-wrap {
+    display: none;
+  }
+}
+
+/* facts row */
+.lx-facts {
+  max-width: 1040px;
+  margin: 120px auto 0;
+}
+.lx-facts ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 32px;
+}
+.lx-facts li {
+  display: grid;
+  gap: 12px;
+}
+.lx-facts strong {
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.lx-facts span {
+  padding-top: 12px;
+  border-top: 1px dashed var(--color-accent-border);
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+/* sections */
+.lx .landing-section {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 112px 0 0;
+  scroll-margin-top: 96px;
+}
+.lx .section-title {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
+  letter-spacing: -0.03em;
+}
+.lx-lead {
+  margin: 12px auto 40px;
+  text-align: center;
+  color: var(--color-text-secondary);
+  font-size: 17px;
+}
+.lx .step-card,
+.lx .limit-card,
+.lx .qnx-node {
+  box-shadow: none;
+  border: 1px solid var(--line);
+}
+.lx .step-card p,
+.lx .limit-card p,
+.lx .qnx-node p {
+  font-size: 14px;
+}
+
+/* the colored band */
+.lx .lx-band {
+  max-width: none;
+  margin: 112px -48px 0;
+  padding: 96px 48px;
+  background: var(--color-hero);
+  color: var(--color-text-on-accent);
+}
+.lx-band .section-title,
+.lx-band h3 {
+  color: var(--color-text-on-accent);
+}
+.lx-band .lx-lead {
+  color: var(--color-feature-text-secondary);
+}
+.lx-band .step-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.lx .lx-band .step-card {
+  position: relative;
+  padding: 28px 24px;
+  border-color: rgb(255 255 255 / 0.14);
+  background: rgb(255 255 255 / 0.06);
+}
+.lx-band .step-card p {
+  color: var(--color-feature-text-secondary);
+}
+.lx-band .step-icon {
+  background: rgb(255 255 255 / 0.12);
+  color: var(--color-text-on-accent);
+}
+.step-index {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  color: var(--color-feature-text-secondary);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* sign-in */
+.lx-signin {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 120px 0 96px;
+  scroll-margin-top: 96px;
+}
+.lx-signin .sign-in-panel {
+  width: 100%;
+  max-width: 460px;
+  padding: 36px;
+  border-radius: var(--radius-panel);
+  background: var(--color-bg-surface);
+  box-shadow:
+    var(--shadow-border),
+    0 32px 64px -32px rgb(11 26 51 / 0.3);
+}
+.lx .demo-notice {
+  margin: 0;
+  padding: 0;
+  gap: 8px;
+  background: none;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+.lx .demo-notice svg {
+  color: var(--color-text-secondary);
+}
+
+/* dark footer */
+.lx .landing-footer {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  margin: 0 -48px;
+  padding: 40px 48px;
+  background: #0b1424;
+  color: #c3cddc;
+  font-size: 13px;
+}
+.lx .landing-footer .lumen-logo {
+  color: #ffffff;
+}
+.lx-footer-brand {
+  display: grid;
+  gap: 10px;
+}
+.lx .landing-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+}
+.lx .landing-footer a {
+  color: #e6ecf5;
+}
+.lx-footer-note {
+  text-align: right;
+  text-wrap: balance;
+}
+.lx .qnx-figure figcaption {
+  text-align: center;
+}
+
+@media (max-width: 960px) {
+  .lx-facts ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lx .landing-footer {
+    grid-template-columns: 1fr;
+  }
+  .lx .landing-footer nav {
+    justify-content: flex-start;
+  }
+  .lx-footer-note {
+    text-align: left;
+  }
+}
+@media (max-width: 760px) {
+  .lx .landing-shell {
+    padding: 12px 16px 0;
+  }
+  .lx .landing-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    border-radius: var(--radius-card);
+    padding: 8px 8px 8px 14px;
+  }
+  .lx .landing-header nav {
+    order: 3;
+    width: 100%;
+    flex-wrap: wrap;
+    margin: 0;
+  }
+  .lx .landing-header nav a:not(.button) {
+    display: inline-flex;
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+  .lx-hero {
+    padding-top: 48px;
+  }
+  .lx-stage {
+    margin-top: 48px;
+  }
+  .lx-facts {
+    margin-top: 72px;
+  }
+  .lx .landing-section {
+    padding-top: 72px;
+  }
+  .lx .lx-band {
+    margin: 72px -16px 0;
+    padding: 64px 16px;
+  }
+  .lx-signin {
+    padding: 72px 0 64px;
+  }
+  .lx-signin .sign-in-panel {
+    padding: 24px 20px;
+  }
+  .lx .landing-footer {
+    margin: 0 -16px;
+    padding: 32px 16px;
+  }
+}

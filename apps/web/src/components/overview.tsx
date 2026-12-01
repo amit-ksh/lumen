@@ -610,8 +610,7 @@ export function Overview({
           </>
         }
       >
-        Review retained synthetic metadata, then follow the evidence into a
-        human investigation.
+        Follow the evidence into a human investigation.
       </PageHeading>
       <div className="visibility-note">
         <Icon icon={InformationCircleIcon} size={40} />
@@ -637,11 +636,12 @@ export function Overview({
         <>
           <div className="overview-as-of">
             <p>
-              Retained records as of <Time value={value.as_of} />
+              Updated <Time value={value.as_of} />
             </p>
             <button
               type="button"
               className="live-toggle"
+              title="Refreshes every 60 seconds while this tab is visible."
               aria-pressed={!live}
               onClick={() => setLive(!live)}
             >
@@ -655,11 +655,11 @@ export function Overview({
               </span>
               {live ? "Pause live refresh" : "Resume live refresh"}
             </button>
-            <span className="live-note">
-              {live
-                ? "Refreshes every 60 seconds while this tab is visible."
-                : "Live refresh is paused. Data may be out of date."}
-            </span>
+            {!live && (
+              <span className="live-note">
+                Paused. Data may be out of date.
+              </span>
+            )}
             <div className="sr-only" aria-live="polite" data-live-region>
               {announce}
             </div>

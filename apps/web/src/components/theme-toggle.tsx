@@ -17,11 +17,11 @@ function apply(choice: ThemeChoice) {
   else root.setAttribute("data-theme", choice);
 }
 
-const choices = [
-  { id: "light", label: "Use light theme", icon: Sun01Icon },
-  { id: "system", label: "Use system theme", icon: ComputerIcon },
-  { id: "dark", label: "Use dark theme", icon: Moon02Icon },
-] as const;
+const choices = {
+  system: { label: "System theme", icon: ComputerIcon, next: "light" },
+  light: { label: "Light theme", icon: Sun01Icon, next: "dark" },
+  dark: { label: "Dark theme", icon: Moon02Icon, next: "system" },
+} as const;
 
 const listeners = new Set<() => void>();
 function subscribe(callback: () => void) {
@@ -35,7 +35,11 @@ function current(): ThemeChoice {
 
 export function ThemeToggle() {
   // The inline script in layout.tsx already applied the stored choice.
-  const choice = useSyncExternalStore(subscribe, current, () => "system");
+  const choice = useSyncExternalStore<ThemeChoice>(
+    subscribe,
+    current,
+    () => "system",
+  );
   function pick(next: ThemeChoice) {
     apply(next);
     listeners.forEach((listener) => listener());
@@ -46,20 +50,18 @@ export function ThemeToggle() {
       /* the choice still applies for this page view */
     }
   }
+  const item = choices[choice];
+  const next = choices[item.next];
+  const label = `${item.label}. Switch to ${next.label.toLowerCase()}`;
   return (
-    <div className="theme-toggle" role="group" aria-label="Theme">
-      {choices.map((item) => (
-        <button
-          key={item.id}
-          type="button"
-          aria-label={item.label}
-          title={item.label}
-          aria-pressed={choice === item.id}
-          onClick={() => pick(item.id)}
-        >
-          <Icon icon={item.icon} size={18} strokeWidth={2} />
-        </button>
-      ))}
-    </div>
+    <button
+      type="button"
+      className="icon-button theme-toggle"
+      aria-label={label}
+      title={label}
+      onClick={() => pick(item.next)}
+    >
+      <Icon icon={item.icon} size={19} strokeWidth={2} />
+    </button>
   );
 }

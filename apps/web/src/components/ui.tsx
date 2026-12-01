@@ -193,22 +193,41 @@ export function ActionError({ error }: { error: unknown }) {
 /** Displays UTC to the second; the exact API value stays in `dateTime` and the title. */
 const secondPrecision =
   /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(?:\.\d+)?(?:Z|\+00:?00)$/;
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+/** "2026-12-01" -> "1 Dec 2026"; fixed English months so server and client render alike. */
+export function readableDate(isoDate: string) {
+  const [year, month, day] = isoDate.split("-");
+  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
+}
 export function Time({ value }: { value: string | null }) {
   if (!value) return <span className="muted">Not recorded</span>;
   const match = secondPrecision.exec(value);
   return (
     <time dateTime={value} title={value} className="timestamp">
-      {match ? match[1] + " " + match[2] + " UTC" : value}
+      {match ? readableDate(match[1]) + ", " + match[2] + " UTC" : value}
     </time>
   );
 }
 export function PageHeading({
-  eyebrow,
   title,
   children,
   actions,
 }: {
-  eyebrow: string;
+  /** Kept for callers; the clean shell shows the title and one short line only. */
+  eyebrow?: string;
   title: string;
   children: React.ReactNode;
   actions?: React.ReactNode;
@@ -216,7 +235,6 @@ export function PageHeading({
   return (
     <header className="page-heading">
       <div>
-        <p className="eyebrow">{eyebrow}</p>
         <h1 tabIndex={-1}>{title}</h1>
         <p>{children}</p>
       </div>

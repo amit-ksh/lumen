@@ -65,9 +65,12 @@ test("shell keeps navigation names and is accessible for admin", async ({
     "page",
   );
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  // Session and account actions live in the account menu behind the avatar.
+  await page.getByRole("button", { name: /^Account: / }).click();
   await expect(
     page.getByRole("button", { name: "Verify session again" }),
   ).toBeVisible();
+  await page.keyboard.press("Escape");
   await assertAccessible(page);
   await nav.getByRole("button", { name: "Devices", exact: true }).click();
   await expect(

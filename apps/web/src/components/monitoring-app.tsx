@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LandingCollage } from "./landing-collage";
+import { LandingPreview } from "./landing-preview";
 import {
   Fragment,
   useEffect,
@@ -30,6 +30,7 @@ import {
   UserGroupIcon,
   NetworkIcon,
   ServerStack01Icon,
+  InformationCircleIcon,
 } from "@hugeicons/core-free-icons";
 import type { Inputs } from "../lib/api/client.ts";
 import { SessionProvider, useSession } from "./session-provider";
@@ -93,63 +94,74 @@ function SessionGate({ landing }: { landing?: ReactNode }) {
   }, [state.status]);
   if (state.status === "ready") return <Workspace key={state.epoch} />;
   return (
-    <div className="landing">
+    <div className="landing lx">
       <div className="landing-shell">
         <header className="landing-header">
-          <LumenLogo size={34} />
+          <LumenLogo size={32} />
           <nav aria-label="Landing sections">
             <a href="#how">How it works</a>
+            <a href="#qnx">QNX lab</a>
             <a href="#boundaries">Boundaries</a>
             <Link href="/security">Security</Link>
-            <ThemeToggle />
-            <a className="button secondary" href="#sign-in">
-              Go to sign in
-            </a>
           </nav>
+          <div className="lx-actions">
+            <ThemeToggle />
+            <a className="button" href="#sign-in">
+              Sign in
+            </a>
+          </div>
         </header>
         <main>
-          <div className="landing-hero">
-            <div className="hero-copy">
-              <p
-                className="eyebrow hero-in"
-                style={{ "--g": 1 } as CSSProperties}
-              >
-                Light on blind spots · Synthetic lab
-              </p>
-              <h1>
-                {"Agentless visibility for medical-device networks"
-                  .split(" ")
-                  .map((word, index) => (
-                    <span
-                      key={index}
-                      className="hero-word"
-                      style={{ "--w": index } as CSSProperties}
-                    >
-                      {word}
-                    </span>
-                  ))}
-              </h1>
-              <p className="hero-in" style={{ "--g": 2 } as CSSProperties}>
-                Running alongside QNX 8.0 lab devices. Lumen reads network
-                metadata, keeps evidence and visibility gaps in focus, and
-                leaves every decision to a person.
-              </p>
-              <a
-                className="button hero-in"
-                style={{ "--g": 3 } as CSSProperties}
-                href="#sign-in"
-              >
-                Continue to sign-in
-                <Icon icon={ArrowRight01Icon} size={20} />
-              </a>
-              <LandingCollage />
-            </div>
-            <section
-              id="sign-in"
-              className="sign-in-panel hero-in"
-              style={{ "--g": 4 } as CSSProperties}
-              aria-label="Workspace access"
+          <section className="lx-hero" aria-labelledby="lx-title">
+            <p
+              className="lx-badge hero-in"
+              style={{ "--g": 0 } as CSSProperties}
             >
+              <span className="status-dot" aria-hidden="true" />
+              Built alongside QNX 8.0 · Synthetic lab
+            </p>
+            <h1 id="lx-title">
+              {"Network visibility without touching the device"
+                .split(" ")
+                .map((word, index) => (
+                  <span
+                    key={index}
+                    className="hero-word"
+                    style={{ "--w": index } as CSSProperties}
+                  >
+                    {word}
+                  </span>
+                ))}
+            </h1>
+            <p className="lx-sub hero-in" style={{ "--g": 2 } as CSSProperties}>
+              No agent. No payloads. Every decision stays with a person.
+            </p>
+            <div
+              className="lx-cta hero-in"
+              style={{ "--g": 3 } as CSSProperties}
+            >
+              <a className="button" href="#sign-in">
+                Sign in
+                <Icon icon={ArrowRight01Icon} size={18} />
+              </a>
+              <a className="button secondary" href="#how">
+                How it works
+              </a>
+            </div>
+            <div
+              className="lx-stage hero-in"
+              style={{ "--g": 4 } as CSSProperties}
+            >
+              <LandingPreview />
+            </div>
+          </section>
+          {landing}
+          <section
+            id="sign-in"
+            className="lx-signin"
+            aria-label="Workspace access"
+          >
+            <div className="sign-in-panel">
               {state.status === "checking" ? (
                 <div>
                   <h2>Checking your session</h2>
@@ -181,19 +193,29 @@ function SessionGate({ landing }: { landing?: ReactNode }) {
               ) : (
                 <Login />
               )}
-              <Link className="design-link" href="/prototype.html">
-                Explore the design preview{" "}
-                <Icon icon={ArrowRight01Icon} size={17} />
-              </Link>
-            </section>
-          </div>
-          {landing}
+            </div>
+            <p className="demo-notice">
+              <Icon icon={InformationCircleIcon} size={18} strokeWidth={2} />
+              <span>
+                <strong>Synthetic lab data only.</strong> Do not enter patient
+                data, PHI or production captures.
+              </span>
+            </p>
+          </section>
         </main>
         <footer className="landing-footer">
-          <span>Lumen · Synthetic metadata only</span>
-          <span>
-            Agentless · No clinical interpretation ·{" "}
+          <div className="lx-footer-brand">
+            <LumenLogo size={28} />
+            <span>Light on blind spots. Synthetic metadata only.</span>
+          </div>
+          <nav aria-label="Footer">
+            <a href="#how">How it works</a>
+            <a href="#boundaries">Boundaries</a>
             <Link href="/security">Security and boundaries</Link>
+            <Link href="/prototype.html">Design preview</Link>
+          </nav>
+          <span className="lx-footer-note">
+            Agentless · No clinical interpretation · Apache-2.0
           </span>
         </footer>
       </div>
@@ -386,7 +408,7 @@ function Workspace() {
         <LumenLogo size={34} className="sidebar-logo" />
         <div className="workspace-label">
           <span className="status-dot" />
-          Synthetic lab
+          <WorkspaceLabel />
         </div>
         <nav aria-label="Main navigation">
           {[
@@ -419,13 +441,6 @@ function Workspace() {
             ))}
         </nav>
         <div className="sidebar-footer">
-          <div className="sidebar-caveat">
-            <strong>
-              <Icon icon={Search01Icon} size={18} strokeWidth={2} />
-              Evidence for human review
-            </strong>
-            <p>Capture coverage and device availability are unverified.</p>
-          </div>
           <p className="build-info">
             <span>
               Lumen v{LUMEN_VERSION} · {LUMEN_BUILD}
@@ -437,50 +452,61 @@ function Workspace() {
       </aside>
       <div className="workspace-body">
         <header className="topbar">
-          <div className="workspace-heading">
-            <WorkspaceLabel />
-            <span className="workspace-location">
-              <span className="muted">/</span>{" "}
-              <strong>
-                {view === "security"
-                  ? "Account security"
-                  : choices.find((item) => item.id === view)?.label}
-              </strong>
-            </span>
-          </div>
           <GoToPage choices={choices} go={(id) => go({ view: id })} />
           <div className="account-controls">
             <ThemeToggle />
             <ShellHelp go={(target) => go({ view: target })} />
             <button
-              className="icon-button"
-              aria-label="Verify session again"
-              title="Verify session again"
-              onClick={() => void session.refresh()}
+              type="button"
+              className="account-trigger"
+              popoverTarget="account-menu"
+              aria-label={`Account: ${state.user?.display_name ?? ""}`}
+              title="Account"
             >
-              <Icon icon={RefreshIcon} size={21} strokeWidth={2} />
+              <span className="monogram" aria-hidden="true">
+                {initials}
+              </span>
             </button>
-            <button
-              className="icon-button"
-              aria-label="Account security"
-              title="Account security"
-              onClick={() => go({ view: "security" })}
-            >
-              <Icon icon={SecurityLockIcon} size={21} strokeWidth={2} />
-            </button>
-            <span className="monogram" aria-hidden="true">
-              {initials}
-            </span>
-            <div className="account-name">
-              <strong>{state.user?.display_name}</strong>
-              <small>{state.user?.role}</small>
+            <div id="account-menu" className="account-menu" popover="auto">
+              <div className="account-name">
+                <strong>{state.user?.display_name}</strong>
+                <small>{state.user?.role}</small>
+              </div>
+              <button
+                type="button"
+                className="menu-item"
+                onClick={(event) => {
+                  event.currentTarget
+                    .closest<HTMLElement>("[popover]")
+                    ?.hidePopover();
+                  go({ view: "security" });
+                }}
+              >
+                <Icon icon={SecurityLockIcon} size={19} strokeWidth={2} />
+                Account security
+              </button>
+              <button
+                type="button"
+                className="menu-item"
+                onClick={(event) => {
+                  event.currentTarget
+                    .closest<HTMLElement>("[popover]")
+                    ?.hidePopover();
+                  void session.refresh();
+                }}
+              >
+                <Icon icon={RefreshIcon} size={19} strokeWidth={2} />
+                Verify session again
+              </button>
             </div>
             <button
-              className="button secondary sign-out"
+              type="button"
+              className="icon-button quiet"
+              aria-label="Sign out"
+              title="Sign out"
               onClick={() => void session.logout()}
             >
-              <Icon icon={Logout01Icon} size={19} strokeWidth={2} />
-              Sign out
+              <Icon icon={Logout01Icon} size={20} strokeWidth={2} />
             </button>
           </div>
         </header>

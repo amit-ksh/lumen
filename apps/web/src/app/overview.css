@@ -9,8 +9,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 12px;
-  margin: 0 0 12px;
+  gap: 4px 8px;
+  margin: 0 0 16px;
   color: var(--secondary);
   font-size: 13px;
 }
@@ -22,9 +22,9 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 6px 14px;
-  border: 1px solid var(--color-accent-border);
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 1px solid transparent;
   border-radius: var(--radius-pill);
   background: var(--color-bg-surface);
   color: var(--color-accent-text);
@@ -295,6 +295,11 @@
   padding: 0;
   min-height: 24px;
   color: var(--ink);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  text-align: left;
 }
 .tile {
   display: grid;
@@ -660,13 +665,15 @@
   box-shadow: none;
 }
 
-/* placement: row 2 = identity 6, gaps 3, investigations 3; row 3 = alerts 5, gauge 4, heartbeat 3 */
+/* placement: row 2 = identity 5, gaps 3, investigations 4; row 3 = alerts 5, gauge 4, heartbeat 3 */
 .c-identity {
-  grid-column: span 6;
+  grid-column: span 5;
 }
-.c-gaps,
-.c-cases {
+.c-gaps {
   grid-column: span 3;
+}
+.c-cases {
+  grid-column: span 4;
 }
 .c-alerts {
   grid-column: span 5;
