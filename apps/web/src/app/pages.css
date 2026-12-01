@@ -84,6 +84,13 @@
 }
 .pill {
   white-space: nowrap;
+  max-width: 100%;
+}
+/* phones: a long label wraps inside its pill instead of widening the page */
+@media (max-width: 640px) {
+  .pill {
+    white-space: normal;
+  }
 }
 
 /* dialogs share the overlay surface and enter with the card recipe */

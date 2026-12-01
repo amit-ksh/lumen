@@ -22,7 +22,7 @@ In the QNX lab, a synthetic bedside device runs on QNX 8.0 under QEMU. We switch
 
 ## How we built it
 
-- **Lumen**: FastAPI and PostgreSQL (modular monolith, tenant-scoped queries, idempotent ingestion), a Python forwarder, a detection worker with deterministic rules, and a Next.js web app with a topology map, alert evidence, incident timeline and report, baselines, hash-chained audit log, MFA and OIDC lab, and retention tooling. Light and dark themes, keyboard navigation, reduced-motion support and axe-core checks in the browser suite.
+- **Lumen**: FastAPI and PostgreSQL (modular monolith, tenant-scoped queries, idempotent ingestion), a Python forwarder, a detection worker with deterministic rules, and a Next.js web app with a topology map, alert evidence, incident timeline and report, baselines, hash-chained audit log, MFA and OIDC lab, and retention tooling. A calm light interface, keyboard navigation, reduced-motion support and axe-core checks in the browser suite.
 - **Sensor path**: Zeek (pinned container image, header-only profile) produces connection records.
 - **QNX lab**: a C program built with the QNX SDP 8.0 `qcc` toolchain (GCC 12.2.0, x86_64 and aarch64), running on a QNX 8.0 QEMU guest.
 - **Tap**: QEMU `filter-dump` outside the guest, rotated through the QEMU monitor, then a stdlib-only sanitizer that cuts every frame at the transport header and refuses a file unless zero payload bytes remain.

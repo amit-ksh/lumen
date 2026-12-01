@@ -6,7 +6,7 @@
 
 Built for the QNX Global Hackathon 2026 (category: Robotics & Medical). Lumen was formerly named MediGuard (see [ADR-0064](docs/adr/ADR-0064-product-rename-lumen.md)).
 
-![Lumen landing page, light theme](docs/images/landing-light.png)
+![Lumen landing page](docs/images/landing.png)
 
 > **Synthetic lab data only.** Lumen is not a medical device, is not certified, makes no clinical claims and takes no control actions. Alerts are investigative signals for a person to review, not confirmed compromise. See [Boundaries and limitations](#boundaries-and-limitations).
 
@@ -122,7 +122,7 @@ python scripts/mg.py worker-follow
 python scripts/mg.py web
 ```
 
-Generated lab credentials live in `data/generated/local-demo/credentials.json` (ignored by Git). Keep `AI_ENABLED=false`. Checks: `pnpm typecheck`, `pnpm lint`, `pnpm build`, `python scripts/mg.py test` (backend), `python scripts/mg.py test-app` (browser, includes axe checks in light and dark). The [end-to-end testing guide](docs/e2e-testing-guide.md) walks through the running demo.
+Generated lab credentials live in `data/generated/local-demo/credentials.json` (ignored by Git). Keep `AI_ENABLED=false`. Checks: `pnpm typecheck`, `pnpm lint`, `pnpm build`, `python scripts/mg.py test` (backend), `python scripts/mg.py test-app` (browser, includes axe accessibility checks). The [end-to-end testing guide](docs/e2e-testing-guide.md) walks through the running demo.
 
 With the API running, use the developer demo seed sequence to populate alerts, the DNS investigation and the audit anchor. [Full developer demo seed](docs/run-with-docker.md#seed-the-full-developer-demo)
 
@@ -130,7 +130,7 @@ With the API running, use the developer demo seed sequence to populate alerts, t
 
 | Feature | Where to look |
 |---|---|
-| Overview with sensor contact, visibility gaps and live refresh | ![Overview, dark theme](docs/images/overview-dark.png) |
+| Overview with sensor contact, visibility gaps and live refresh | ![Overview](docs/images/overview.png) |
 | Topology map of sensors, capture segments and devices, with a keyboard list view and an explicit "telemetry gap" node style | ![Topology](docs/images/topology.png) |
 | Alerts with original evidence: rule id and version, specification digest, source time versus receive time, three separate confidence fields | ![Alert evidence](docs/images/alert-evidence.png) |
 | Incident timeline and print-ready incident report (notes and status changes are append-only) | ![Incident report](docs/images/incident-report.png) |
@@ -143,7 +143,7 @@ Also in the app:
 - **Retention**: approved, audited, bounded purge of source evidence with recovery records (see `docs/115-*` onward and the roadmap).
 - **Inventory and imports**: devices, capture segments, sensors, and synthetic CMMS/NAC/LLDP import previews that only ever create suggestions ([ADR-0057](docs/adr/ADR-0057-synthetic-external-imports.md)).
 - **Optional external AI drafts**: present but **disabled**; see below.
-- **Light and dark themes**, keyboard navigation, reduced-motion support, and axe-core accessibility checks in both themes in the browser suite.
+- **A calm, light interface** (Inter, one accent colour), keyboard navigation, reduced-motion support, and axe-core accessibility checks in the browser suite. Sign-in opens as a dialog from the landing page.
 
 ## Boundaries and limitations
 
