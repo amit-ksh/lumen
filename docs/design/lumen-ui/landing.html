@@ -9,346 +9,393 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="lumen-ds.css">
 <style>
-  /* Editorial landing: an index grid of thin rules, oversized type with masked line reveals,
-     one crafted machine as the hero, then a pinned walk-through and quiet indexed sections.
-     Motion values follow better-ui: press 0.96 / 150 ms; entrances staggered 100 ms with
-     12 px rise, 4 px blur, 300 ms ease-out; hover only on hover-capable pointers. */
-  :root { --ease-ui: cubic-bezier(0.2, 0, 0, 1); }
+  /* Marketing landing. The whole hero lives in one rounded frame that fits the first screen:
+     nav, a two-line promise, one call to action, the bench machine as the hero visual and a
+     row of proof cards on the bottom edge, over a giant watermark word. Below: one message per
+     section, outcome first. better-ui values: press 0.96 / 150 ms, 100 ms stagger, 12 px rise. */
+  :root { --ease-ui: cubic-bezier(0.2, 0, 0, 1); --warm: linear-gradient(120deg, #fde2ec 0%, #fbd3e4 30%, #fcdcc8 62%, #e8dcf8 100%); }
+  body { background: var(--surface); }
   .wrap { max-width: 1240px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
   .btn:not(:disabled):active { scale: 0.96; transition: scale 150ms ease-out; }
-  .idx { font-size: var(--t-xs); font-weight: 600; letter-spacing: 0.06em; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-
-  /* header */
-  .site-head { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; transition: background-color 200ms var(--ease-ui), box-shadow 200ms var(--ease-ui); }
-  .site-head.scrolled { background: color-mix(in oklab, var(--bg) 78%, transparent); backdrop-filter: blur(14px); box-shadow: 0 1px 0 var(--line); }
-  .site-head .bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 68px; }
-  .site-head nav { display: flex; gap: 2px; padding: 4px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); }
-  .site-head nav a { padding: 7px 14px; border-radius: var(--r-pill); color: var(--ink-2); font-size: var(--t-sm); font-weight: 500; text-decoration: none; transition: background-color 150ms var(--ease-ui), color 150ms var(--ease-ui); }
-  @media (hover: hover) { .site-head nav a:hover { background: var(--neutral-bg); color: var(--ink); } }
-  .site-head .end { display: flex; justify-content: flex-end; gap: 8px; }
-
-  /* hero */
-  .hero { padding-block: 56px 0; }
-  .hero-meta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; padding-block: 14px; border-block: 1px solid var(--line-2); }
-  .hero-meta div { display: grid; gap: 2px; font-size: var(--t-sm); color: var(--ink-2); }
-  .hero-meta b { color: var(--ink); font-weight: 600; }
-  .display { margin: 48px 0 0; font-size: clamp(3.2rem, 9.4vw, 9.2rem); font-weight: 700; line-height: 0.92; letter-spacing: -0.055em; }
-  .display .line { display: block; overflow: hidden; padding-bottom: 0.06em; }
-  .display .line > span { display: inline-block; }
-  .display .accent { color: var(--accent-ink); }
-  .display .pill-word { display: inline-block; padding: 0 0.2em 0.02em 0.16em; border-radius: 0.32em; background: var(--accent-soft); line-height: 0.92; }
-  .display .pill-word .live-dot { width: 0.13em; height: 0.13em; margin-right: 0.12em; vertical-align: 0.28em; }
+  .eyebrow-dot { display: inline-flex; align-items: center; gap: 8px; font-size: var(--t-sm); font-weight: 600; color: var(--accent-ink); }
+  .eyebrow-dot::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
   @media (prefers-reduced-motion: no-preference) {
-    .display .line > span { animation: line-up 900ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(120ms + var(--l) * 110ms); }
-    @keyframes line-up { from { translate: 0 105%; } }
-  }
-  .hero-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: end; margin-top: 36px; }
-  .hero-row p { max-width: 44ch; font-size: 19px; line-height: 1.5; color: var(--ink-2); }
-  .hero-row .ctas { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 12px; }
-  @media (prefers-reduced-motion: no-preference) {
-    .stagger > * { animation: enter 300ms ease-out both; animation-delay: calc(700ms + var(--i, 0) * 100ms); }
+    .stagger > * { animation: enter 300ms ease-out both; animation-delay: calc(150ms + var(--i, 0) * 100ms); }
     @keyframes enter { from { opacity: 0; translate: 0 12px; filter: blur(4px); } }
   }
   @media (prefers-reduced-motion: reduce) { .stagger > * { animation: fade 300ms ease-out both; } }
 
-  /* bench figure frame */
-  .bench-wrap { position: relative; margin-top: 48px; scroll-margin-top: 80px; }
-  .bench-wrap::before { content: ""; position: absolute; inset: 8% 6% -4%; z-index: -1; border-radius: 48px; background: radial-gradient(55% 60% at 50% 45%, rgb(244 114 182 / 0.28), transparent 72%), radial-gradient(45% 50% at 80% 60%, rgb(139 127 240 / 0.22), transparent 70%); filter: blur(30px); }
-  #bench { position: relative; }
-  #bench .iso[data-theme="light"] { --anatomy-card: #ffffff; --anatomy-paper: #ffffff; --anatomy-face: #ffffff; --anatomy-top: #ffffff; --anatomy-page: transparent; position: relative; }
-  #bench .iso-figure { margin: 0; }
-  #bench .iso-plate { border-radius: 28px; border: 1px solid var(--line); box-shadow: var(--shadow-3); background: var(--surface); overflow: hidden; }
-  #bench .bench-modes { position: absolute; z-index: 3; top: 18px; left: 50%; translate: -50% 0; margin: 0; }
-  #bench .iso-legend { padding: 14px 6px 0; }
-  #bench [data-alert] .iso-plate { box-shadow: var(--shadow-3), 0 0 0 3px var(--sev-high-bg); transition: box-shadow 300ms var(--ease-ui); }
-  .bench-fallback { display: grid; place-items: center; min-height: 360px; border: 1px dashed var(--line-2); border-radius: 28px; color: var(--ink-3); }
+  /* ---------- hero: one frame, one screen ---------- */
+  .hero-shell { padding: 12px max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px)); }
+  .hero { position: relative; isolation: isolate; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: calc(100svh - 12px); min-height: 640px; max-height: 1000px; overflow: hidden; border-radius: 32px; background: var(--canvas); }
+  .hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background: radial-gradient(60% 80% at 100% 20%, #fbcfe0 0%, transparent 60%), radial-gradient(45% 60% at 82% 95%, #fcd9c4 0%, transparent 65%), radial-gradient(40% 50% at 55% 10%, #ece3fb 0%, transparent 70%), var(--canvas); }
+  @media (prefers-reduced-motion: no-preference) { .hero::before { animation: wash 18s var(--ease-in-out) infinite alternate; background-size: 115% 115%; } @keyframes wash { to { background-position: 6% 4%, 94% 8%, 50% 90%, 0 0; } } }
+  .watermark { position: absolute; z-index: -1; left: 50%; top: 11%; translate: -50% 0; font-size: clamp(7rem, min(22vw, 34vh), 21rem); font-weight: 800; letter-spacing: -0.06em; line-height: 0.8; color: rgb(24 24 27 / 0.035); white-space: nowrap; pointer-events: none; user-select: none; }
+  .nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 22px 28px 0; }
+  .nav nav { display: flex; gap: 4px; }
+  .nav nav a { position: relative; padding: 8px 14px; color: var(--ink-2); font-size: var(--t-md); font-weight: 500; text-decoration: none; transition: color 150ms var(--ease-ui); }
+  .nav nav a[aria-current="page"] { color: var(--ink); }
+  .nav nav a[aria-current="page"]::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); translate: -50% 0; }
+  @media (hover: hover) { .nav nav a:hover { color: var(--ink); } }
+  .nav .end { display: flex; justify-content: flex-end; gap: 8px; }
+  .nav .btn-accent { box-shadow: 0 10px 24px -10px rgb(194 37 92 / 0.6); }
+  .hero-main { position: relative; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: center; gap: 12px; min-height: 0; padding: 0 28px; }
+  .hero-copy { display: grid; gap: clamp(12px, 2.2vh, 22px); align-content: center; max-width: 660px; }
+  .badge-pill { justify-self: start; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: var(--r-pill); background: rgb(255 255 255 / 0.75); box-shadow: 0 1px 2px rgb(24 24 27 / 0.06), 0 0 0 1px var(--line); font-size: var(--t-sm); font-weight: 600; }
+  .badge-pill .tile { width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--active); color: #fff; }
+  .badge-pill .tile svg { width: 13px; height: 13px; }
+  .hero h1 { font-size: clamp(2.4rem, min(5.2vw, 8.4vh), 5.2rem); font-weight: 700; line-height: 1.02; letter-spacing: -0.045em; }
+  .hero h1 .accent { color: var(--accent-ink); }
+  .hero-copy p { max-width: 46ch; color: var(--ink-2); font-size: clamp(0.95rem, min(1.25vw, 2vh), 1.15rem); line-height: 1.55; }
+  .ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; }
+  .ctas .btn-accent { min-height: clamp(44px, 6.6vh, 54px); padding: 0 28px; font-size: var(--t-lg); box-shadow: 0 16px 32px -14px rgb(194 37 92 / 0.65); }
+  .play-link { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; text-decoration: none; }
+  .play-link .ring { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgb(255 255 255 / 0.8); box-shadow: 0 0 0 1px var(--line), 0 8px 18px -10px rgb(24 24 27 / 0.3); transition: scale 150ms ease-out; }
+  @media (hover: hover) { .play-link:hover .ring { scale: 1.06; } }
+  .hero-visual { position: relative; height: 100%; min-height: 0; display: grid; place-items: center; }
+  #bench { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
+  #bench .bench-bare { --anatomy-card: transparent; --anatomy-strong: var(--active); --anatomy-paper: #ffffff; --anatomy-face: #ffffff; --anatomy-top: #ffffff; --anatomy-page: transparent; position: relative; width: 100%; height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; background: none; }
+  #bench .bench-bare .iso-stage { width: 100%; height: 100%; min-height: 0; outline-offset: -6px; border-radius: 24px; }
+  #bench .bench-bare .iso-svg { width: 100%; height: 100%; }
+  #bench .bench-modes button[aria-pressed="true"] { background: var(--active); color: #fff; }
+  #bench .bench-modes button[aria-pressed="false"] { color: var(--ink-2); }
+  #bench .bench-modes { margin: 0; background: rgb(255 255 255 / 0.8); box-shadow: 0 0 0 1px var(--line), 0 10px 24px -14px rgb(24 24 27 / 0.3); }
+  #bench .bench-readout { position: absolute; top: 46px; left: 50%; translate: -50% 0; white-space: nowrap; margin: 0; padding: 6px 12px; border-radius: var(--r-pill); background: rgb(255 255 255 / 0.8); box-shadow: 0 0 0 1px var(--line); font-size: var(--t-xs); font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  #bench [data-alert] .bench-readout { color: var(--sev-high); box-shadow: 0 0 0 1px var(--sev-high-bg); }
+  .rail { position: absolute; right: 28px; top: 50%; translate: 0 -50%; display: grid; gap: 8px; padding: 8px; border-radius: var(--r-pill); background: rgb(255 255 255 / 0.8); box-shadow: 0 0 0 1px var(--line), 0 16px 32px -18px rgb(24 24 27 / 0.3); }
+  .rail a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--ink); transition: background-color 150ms var(--ease-ui), color 150ms var(--ease-ui); }
+  .rail a:first-child { background: var(--accent); color: #fff; }
+  @media (hover: hover) { .rail a:not(:first-child):hover { background: var(--neutral-bg); } }
+  .float-chip { position: absolute; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; background: rgb(255 255 255 / 0.86); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px var(--line), 0 18px 34px -18px rgb(24 24 27 / 0.35); font-size: var(--t-sm); }
+  .float-chip b { display: block; font-size: var(--t-md); }
+  .float-chip small { color: var(--ink-3); }
+  .chip-a { left: 4%; top: 16%; }
+  .chip-b { right: 12%; bottom: 20%; }
+  @media (prefers-reduced-motion: no-preference) { .float-chip { animation: bob 7s var(--ease-in-out) infinite; } .chip-b { animation-delay: -3.5s; } @keyframes bob { 50% { translate: 0 -8px; } } }
+  .hero-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; align-items: end; padding: clamp(8px, 1.6vh, 16px) 28px clamp(14px, 3vh, 26px); }
+  .glass { border-radius: 22px; background: rgb(255 255 255 / 0.82); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px var(--line), 0 20px 40px -24px rgb(24 24 27 / 0.35); }
+  .watch { display: flex; align-items: center; gap: 14px; padding: 14px; color: inherit; text-decoration: none; transition: translate 300ms var(--ease-ui); }
+  @media (hover: hover) { .watch:hover { translate: 0 -3px; } }
+  .watch .thumb-art { position: relative; flex: none; width: 92px; height: 64px; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #18181b, #3b2340 60%, #be185d); display: grid; place-items: center; color: #fff; }
+  .watch .thumb-art::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.07) 0 2px, transparent 2px 10px); }
+  .watch b { display: block; }
+  .watch small { color: var(--ink-3); }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 16px 8px; }
+  .stats div { display: flex; align-items: center; gap: 12px; padding: 0 14px; }
+  .stats div + div { border-left: 1px solid var(--line); }
+  .stats .tile { flex: none; border: 0; background: var(--accent-soft); color: var(--accent-ink); }
+  .stats b { display: block; font-size: 22px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .stats small { color: var(--ink-3); font-size: var(--t-xs); }
+  .proof { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 16px 16px 18px; color: inherit; text-decoration: none; }
+  .proof b { display: block; }
+  .proof small { color: var(--ink-3); }
+  .proof .go { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--active); transition: background-color 150ms var(--ease-ui), color 150ms var(--ease-ui); }
+  @media (hover: hover) { .proof:hover .go { background: var(--active); color: #fff; } }
 
-  /* marquee of words */
-  .words { overflow: hidden; margin-top: 96px; padding-block: 18px; border-block: 1px solid var(--line-2); }
-  .words-track { display: flex; align-items: center; gap: 44px; width: max-content; font-size: clamp(2.6rem, 7vw, 6.4rem); font-weight: 700; letter-spacing: -0.05em; line-height: 1.05; white-space: nowrap; }
-  .words-track span { color: transparent; -webkit-text-stroke: 1.2px var(--ink); }
-  .words-track span:nth-of-type(even) { color: var(--ink); -webkit-text-stroke: 0; }
-  .words-track i { font-style: normal; font-size: 0.5em; color: var(--accent); }
-  @media (prefers-reduced-motion: no-preference) { .words-track { animation: marquee 38s linear infinite; } @keyframes marquee { to { translate: -50% 0; } } }
+  /* ---------- sections ---------- */
+  section.block { padding-block: 120px 0; scroll-margin-top: 24px; }
+  .head-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: end; margin-bottom: 44px; }
+  .head-row h2, .statement h2 { font-size: clamp(2rem, 4vw, 3.4rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; }
+  .head-row p { max-width: 46ch; color: var(--ink-2); font-size: 17px; justify-self: end; }
+  .head-row p em { font-style: normal; color: var(--accent-ink); }
 
-  /* section heads */
-  section.block { padding-block: 128px 0; scroll-margin-top: 80px; }
-  .sec-head { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; align-items: start; margin-bottom: 48px; }
-  .sec-head h2 { font-size: clamp(2.1rem, 4.6vw, 4rem); font-weight: 700; letter-spacing: -0.045em; line-height: 1; }
-  .sec-head p { margin-top: 16px; max-width: 52ch; color: var(--ink-2); font-size: 18px; }
+  /* statement over a watermark */
+  .statement-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 40px; }
+  .statement-top p { color: var(--ink-2); font-size: 18px; line-height: 1.6; }
+  .statement-top p strong { color: var(--ink); font-weight: 600; }
+  .mark-stage { position: relative; display: grid; place-items: center; height: 340px; margin-block: 24px; }
+  .mark-stage .big { position: absolute; inset: 50% 0 auto; translate: 0 -50%; text-align: center; font-size: clamp(4rem, 13vw, 12rem); font-weight: 800; letter-spacing: -0.05em; color: rgb(24 24 27 / 0.06); white-space: nowrap; overflow: hidden; }
+  .lens { position: relative; width: 240px; height: 240px; border-radius: 50%; background: radial-gradient(circle at 32% 28%, #ffffff 0 8%, transparent 24%), conic-gradient(from 210deg, #be185d, #f472b6, #8b7ff0, #5b53d6, #22d3ee, #be185d); box-shadow: inset -24px -30px 60px rgb(24 24 27 / 0.35), inset 18px 20px 40px rgb(255 255 255 / 0.45), 0 40px 70px -30px rgb(91 83 214 / 0.6); }
+  .lens::after { content: ""; position: absolute; inset: 22%; border-radius: 50%; background: radial-gradient(circle at 40% 35%, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.1) 45%, transparent 70%); mix-blend-mode: screen; }
+  @media (prefers-reduced-motion: no-preference) { .lens { animation: spin-slow 22s linear infinite; } @keyframes spin-slow { to { rotate: 1turn; } } }
+  .statement-foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; }
+  .statement-foot p { max-width: 46ch; margin-top: 12px; color: var(--ink-2); font-size: 17px; }
 
-  /* pinned walk-through */
-  .story { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 56px; }
-  .steps { position: relative; padding-left: 28px; }
-  .steps::before { content: ""; position: absolute; left: 6px; top: 8px; bottom: 8px; width: 2px; background: var(--line-2); border-radius: 2px; }
-  .steps .rail { position: absolute; left: 6px; top: 8px; width: 2px; height: 0; background: var(--active); border-radius: 2px; transition: height 400ms var(--ease-ui); }
-  .step { position: relative; min-height: 46vh; padding-block: 8px 48px; opacity: 0.38; transition: opacity 300ms var(--ease-ui); }
-  .step::before { content: ""; position: absolute; left: -27px; top: 12px; width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line-2); transition: border-color 300ms var(--ease-ui), background-color 300ms var(--ease-ui), scale 300ms var(--ease-ui); }
-  .step.on { opacity: 1; }
-  .step.on::before { border-color: var(--active); background: var(--active); scale: 1.15; }
-  .step h3 { margin-top: 6px; font-size: clamp(1.5rem, 2.6vw, 2.1rem); letter-spacing: -0.03em; }
-  .step p { margin-top: 10px; max-width: 42ch; color: var(--ink-2); font-size: 17px; }
-  .sticky { position: sticky; top: 110px; align-self: start; }
-  .evidence { padding: 22px; border-radius: 24px; box-shadow: var(--shadow-2); }
-  .evidence-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-  .term { padding: 18px; border-radius: 16px; background: #18181b; color: #e4e4e7; font-family: var(--font-mono); font-size: 13px; line-height: 1.75; min-height: 210px; white-space: pre-wrap; overflow-x: auto; }
-  .term .c { color: #f9a8d4; } .term .d { color: #a1a1aa; } .term .w { color: #fcd34d; }
-  .evidence .term { transition: opacity 180ms var(--ease-ui); }
-  .evidence .term.swap { opacity: 0; }
-  .evidence-foot { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
-
-  /* why: micro-UI cards */
-  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .why { display: grid; gap: 16px; padding: 18px; border-radius: 22px; transition: translate 300ms var(--ease-ui), box-shadow 300ms var(--ease-ui); }
-  @media (hover: hover) { .why:hover { translate: 0 -4px; box-shadow: var(--shadow-2); } }
-  .why h3 { font-size: var(--t-lg); }
-  .why p { color: var(--ink-2); }
-  .micro { position: relative; height: 150px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); overflow: hidden; }
-  .m-install { display: grid; align-content: center; gap: 10px; }
-  .m-install .row { display: flex; align-items: center; gap: 10px; font-size: var(--t-sm); font-weight: 600; }
-  .m-install .btn { justify-self: start; }
-  .m-gap svg { width: 100%; height: 80px; }
-  .m-gap path { fill: none; stroke: var(--chart-1); stroke-width: 2.2; stroke-linecap: round; }
-  .m-gap .badge { position: absolute; right: 14px; bottom: 14px; }
-  @media (prefers-reduced-motion: no-preference) {
-    .m-gap path { stroke-dasharray: 520; animation: flat 5s var(--ease-in-out) infinite; }
-    @keyframes flat { 0% { stroke-dashoffset: 520; } 45%, 100% { stroke-dashoffset: 0; } }
-    .m-gap .badge { animation: gap-in 5s ease-out infinite; }
-    @keyframes gap-in { 0%, 50% { opacity: 0; translate: 0 6px; } 60%, 100% { opacity: 1; translate: 0 0; } }
-  }
-  .m-packet { display: grid; align-content: center; gap: 12px; }
-  .pk { display: flex; height: 36px; border-radius: 10px; overflow: hidden; font-size: 11px; font-weight: 600; }
+  /* outcome cards */
+  .outcomes-bg { background: var(--canvas); padding-block: 96px; margin-top: 120px; }
+  .outcomes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+  .oc { display: grid; grid-template-rows: auto 1fr auto; gap: 18px; padding: 18px; border-radius: 26px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); transition: translate 300ms var(--ease-ui), box-shadow 300ms var(--ease-ui); }
+  @media (hover: hover) { .oc:hover { translate: 0 -4px; box-shadow: 0 0 0 1px var(--line), var(--shadow-2); } }
+  .oc .vis { height: 170px; border-radius: 18px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; position: relative; padding: 14px; }
+  .oc h3 { font-size: 20px; letter-spacing: -0.02em; }
+  .oc p { margin-top: 8px; color: var(--ink-2); }
+  .oc .more { display: flex; align-items: center; justify-content: space-between; color: var(--ink); font-weight: 600; font-size: var(--t-sm); text-decoration: none; }
+  .oc.hi { background: linear-gradient(160deg, #c084fc 0%, #a78bfa 45%, #f472b6 100%); color: #fff; box-shadow: none; }
+  .oc.hi p { color: rgb(255 255 255 / 0.88); }
+  .oc.hi .vis { background: rgb(255 255 255 / 0.16); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25); }
+  .oc.hi .btn { justify-self: start; background: #fff; color: var(--ink); }
+  .flow-list { display: grid; gap: 7px; }
+  .flow-list div { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 7px 10px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-size: 12px; font-weight: 600; }
+  .flow-list span { color: var(--ink-3); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .why-card { display: grid; gap: 8px; padding: 12px; border-radius: 14px; background: rgb(255 255 255 / 0.92); color: var(--ink); font-size: 12px; }
+  .why-card .row { display: flex; justify-content: space-between; color: var(--ink-3); }
+  .why-card .row b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .meter { position: relative; height: 10px; border-radius: var(--r-pill); background: var(--neutral-bg); }
+  .meter .fill { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--chart-1), var(--accent)); transform-origin: left; }
+  .meter .limit { position: absolute; top: -4px; bottom: -4px; left: 47.4%; width: 2px; background: var(--ink); }
+  @media (prefers-reduced-motion: no-preference) { .reveal.in .meter .fill { animation: fill-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both; } @keyframes fill-in { from { scale: 0 1; } } }
+  .pk { display: flex; height: 40px; border-radius: 10px; overflow: hidden; font-size: 11px; font-weight: 600; margin-top: 30px; }
   .pk span { display: grid; place-items: center; }
   .pk .h1 { width: 18%; background: var(--sev-low-bg); color: var(--sev-low); }
   .pk .h2 { width: 18%; background: var(--accent-soft); color: var(--accent-ink); }
   .pk .h3 { width: 14%; background: var(--neutral-bg); color: var(--ink-2); }
   .pk .pl { flex: 1; background: repeating-linear-gradient(45deg, var(--sev-high-bg) 0 6px, transparent 6px 12px); color: var(--sev-high); border: 1px dashed var(--sev-high); border-radius: 0 10px 10px 0; }
-  .m-packet .out { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--ink-3); }
   @media (prefers-reduced-motion: no-preference) { .pk .pl { animation: strip 4.5s var(--ease-in-out) infinite; } @keyframes strip { 0%, 35% { flex-basis: 50%; opacity: 1; } 60%, 100% { flex-basis: 0%; opacity: 0; padding: 0; border-width: 0; } } }
+  .pk-note { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; color: var(--ink-3); }
 
-  /* numbers band */
-  .numbers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line-2); }
-  .numbers div { display: grid; gap: 10px; padding: 28px 20px 0 0; }
-  .numbers div + div { padding-left: 20px; border-left: 1px solid var(--line-2); }
-  .numbers strong { font-size: clamp(2.6rem, 6vw, 5rem); font-weight: 700; letter-spacing: -0.05em; line-height: 1; font-variant-numeric: tabular-nums; }
-  .numbers span { color: var(--ink-2); font-size: var(--t-md); }
+  /* bento for roles */
+  .bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+  .bc { position: relative; overflow: hidden; display: grid; align-content: space-between; gap: 18px; min-height: 230px; padding: 22px; border-radius: 26px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); transition: translate 300ms var(--ease-ui), box-shadow 300ms var(--ease-ui); }
+  @media (hover: hover) { .bc:hover { translate: 0 -4px; box-shadow: 0 0 0 1px var(--line), var(--shadow-2); } }
+  .bc h3 { font-size: 22px; letter-spacing: -0.025em; line-height: 1.15; }
+  .bc p { color: var(--ink-2); font-size: var(--t-sm); max-width: 40ch; }
+  .bc .tag { font-size: var(--t-xs); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+  .c5 { grid-column: span 5; } .c4 { grid-column: span 4; } .c3 { grid-column: span 3; } .c7 { grid-column: span 7; }
+  .bc.blue { background: linear-gradient(140deg, #6366f1, #8b7ff0 55%, #a5b4fc); color: #fff; box-shadow: none; }
+  .bc.blue p, .bc.blue .tag { color: rgb(255 255 255 / 0.85); }
+  .bc.pink { background: linear-gradient(150deg, #f472b6, #fb7185 60%, #fdba74); color: #fff; box-shadow: none; }
+  .bc.pink p, .bc.pink .tag { color: rgb(255 255 255 / 0.88); }
+  .bc .btn-white { justify-self: start; background: #fff; color: var(--ink); }
+  .spark svg { width: 100%; height: 90px; }
+  .spark .area { fill: rgb(255 255 255 / 0.22); }
+  .spark .ln { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+  .bars { display: flex; align-items: flex-end; gap: 10px; height: 96px; }
+  .bars i { flex: 1; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, var(--chart-2), var(--chart-1)); transform-origin: bottom; }
+  .bars i:nth-child(even) { background: var(--neutral-bg); }
+  @media (prefers-reduced-motion: no-preference) { .reveal.in .bars i { animation: grow-y 900ms cubic-bezier(0.16, 1, 0.3, 1) both; animation-delay: calc(var(--k) * 70ms); } @keyframes grow-y { from { scale: 1 0; } } }
+  .gauge svg { width: 100%; max-width: 190px; display: block; }
+  .gauge .track { fill: none; stroke: var(--neutral-bg); stroke-width: 14; stroke-linecap: round; }
+  .gauge .val { fill: none; stroke: var(--chart-1); stroke-width: 14; stroke-linecap: round; stroke-dasharray: 50 100; }
+  .chain { display: flex; align-items: center; gap: 6px; overflow: hidden; }
+  .blk { flex: none; padding: 8px 10px; border-radius: 10px; background: var(--surface-2); box-shadow: 0 0 0 1px var(--line); font-size: 11px; font-weight: 600; color: var(--ink-2); }
+  .blk.new { background: var(--accent-soft); color: var(--accent-ink); box-shadow: 0 0 0 1px var(--accent); }
 
-  /* QNX */
-  .split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 48px; align-items: center; }
-  .checks { display: grid; gap: 16px; margin-top: 28px; list-style: none; padding: 0; }
-  .checks li { display: grid; grid-template-columns: 34px 1fr; gap: 14px; }
-  .checks .tile { width: 34px; height: 34px; border-radius: 10px; }
-  .checks b { display: block; }
-  .checks span { color: var(--ink-2); font-size: var(--t-sm); }
+  /* steps */
+  .steps4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; counter-reset: s; }
+  .s4 { position: relative; display: grid; gap: 12px; padding: 22px; border-radius: 22px; background: var(--canvas); }
+  .s4 .n { font-size: 44px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: transparent; -webkit-text-stroke: 1.2px var(--line-2); }
+  .s4 h3 { font-size: 20px; letter-spacing: -0.02em; }
+  .s4 p { color: var(--ink-2); font-size: var(--t-sm); }
+  .s4 .tile { border: 0; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+
+  /* QNX proof */
+  .proof-split { display: grid; grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr); gap: 48px; align-items: center; }
+  .proof-split h2 { font-size: clamp(2rem, 4vw, 3.4rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; }
+  .proof-split p { margin-top: 16px; color: var(--ink-2); font-size: 17px; max-width: 46ch; }
+  .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
+  .facts div { padding: 14px; border-radius: 16px; background: var(--canvas); }
+  .facts b { display: block; font-size: 22px; letter-spacing: -0.03em; }
+  .facts small { color: var(--ink-3); }
   .window { overflow: hidden; border-radius: 22px; box-shadow: var(--shadow-3); }
   .window-bar { display: flex; align-items: center; gap: 6px; padding: 11px 14px; background: #27272a; color: #a1a1aa; font-size: var(--t-xs); font-family: var(--font-mono); }
   .window-bar i { width: 10px; height: 10px; border-radius: 50%; background: #3f3f46; }
-  .window .term { border-radius: 0; min-height: 320px; }
+  .term { padding: 18px; background: #18181b; color: #e4e4e7; font-family: var(--font-mono); font-size: 13px; line-height: 1.75; min-height: 300px; white-space: pre-wrap; overflow-x: auto; }
+  .term .c { color: #f9a8d4; } .term .d { color: #a1a1aa; }
   .caret { display: inline-block; width: 8px; height: 1.1em; vertical-align: -2px; background: #f9a8d4; }
   @media (prefers-reduced-motion: no-preference) { .caret { animation: blink 1s steps(1) infinite; } @keyframes blink { 50% { opacity: 0; } } }
 
-  /* bento */
-  .bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
-  .bento .card { display: grid; align-content: start; gap: 14px; padding: 22px; border-radius: 22px; transition: translate 300ms var(--ease-ui), box-shadow 300ms var(--ease-ui); }
-  @media (hover: hover) { .bento .card:hover { translate: 0 -4px; box-shadow: var(--shadow-2); } }
-  .bento h3 { font-size: var(--t-lg); }
-  .bento p { color: var(--ink-2); font-size: var(--t-sm); }
-  .b-wide { grid-column: span 4; } .b-mid { grid-column: span 2; } .b-third { grid-column: span 2; }
-  .witness { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); }
-  .witness .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .meter { position: relative; height: 12px; border-radius: var(--r-pill); background: var(--neutral-bg); }
-  .meter .fill { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--chart-1), var(--accent)); transform-origin: left; }
-  .meter .limit { position: absolute; top: -5px; bottom: -5px; left: 47.4%; width: 2px; background: var(--ink); }
-  .witness .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: var(--t-xs); color: var(--ink-3); }
-  .witness .facts b { display: block; color: var(--ink); font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
-  @media (prefers-reduced-motion: no-preference) { .reveal.in .meter .fill { animation: fill-in 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both; } @keyframes fill-in { from { scale: 0 1; } } }
-  .topo svg { width: 100%; height: 150px; }
-  .topo .link { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 4 6; }
-  .topo .nd { fill: var(--surface); stroke: var(--line-2); }
-  .topo text { fill: var(--ink-2); font-size: 10.5px; font-family: var(--font-ui); font-weight: 600; }
-  @media (prefers-reduced-motion: no-preference) { .topo .link { animation: dash 1.6s linear infinite; } @keyframes dash { to { stroke-dashoffset: -20; } } }
-  .tl { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--line); }
-  .tl li { position: relative; font-size: var(--t-sm); }
-  .tl li::before { content: ""; position: absolute; left: -22px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); }
-  .tl small { display: block; color: var(--ink-3); font-size: var(--t-xs); }
-  .chain { display: flex; align-items: center; gap: 6px; overflow: hidden; }
-  .blk { flex: none; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-size: 11px; font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-  .blk.new { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
-  @media (prefers-reduced-motion: no-preference) { .reveal.in .blk.new { animation: blk-in 600ms cubic-bezier(0.16, 1, 0.3, 1) 0.3s both; } @keyframes blk-in { from { opacity: 0; translate: 16px 0; } } }
-  .gauge svg { width: 100%; max-width: 200px; height: auto; display: block; margin: 0 auto; }
-  .gauge .track { fill: none; stroke: var(--neutral-bg); stroke-width: 14; stroke-linecap: round; }
-  .gauge .val { fill: none; stroke: var(--chart-1); stroke-width: 14; stroke-linecap: round; stroke-dasharray: 50 100; }
-  @media (prefers-reduced-motion: no-preference) { .reveal.in .gauge .val { animation: arc 1.2s cubic-bezier(0.16, 1, 0.3, 1) both; } @keyframes arc { from { stroke-dasharray: 0 100; } } }
+  /* principles */
+  .principles { display: flex; flex-wrap: wrap; gap: 12px; }
+  .principles li { display: inline-flex; align-items: center; gap: 10px; padding: 14px 20px; border-radius: var(--r-pill); background: var(--canvas); font-weight: 600; transition: translate 300ms var(--ease-ui), background-color 300ms var(--ease-ui); }
+  .principles li svg { color: var(--accent-ink); }
+  @media (hover: hover) { .principles li:hover { translate: 0 -3px; background: var(--accent-soft); } }
 
-  /* boundaries: indexed rows */
-  .rows { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-2); }
-  .rows li { display: grid; grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1fr) 40px; gap: 20px; align-items: center; padding-block: 26px; border-bottom: 1px solid var(--line-2); transition: padding-left 300ms var(--ease-ui), background-color 300ms var(--ease-ui); }
-  .rows h3 { font-size: clamp(1.4rem, 3vw, 2.4rem); font-weight: 600; letter-spacing: -0.035em; }
-  .rows p { color: var(--ink-2); max-width: 44ch; }
-  .rows svg { color: var(--ink-3); transition: rotate 300ms var(--ease-ui), color 300ms var(--ease-ui); }
-  @media (hover: hover) {
-    .rows li:hover { padding-left: 16px; background: linear-gradient(90deg, var(--accent-soft), transparent 70%); }
-    .rows li:hover svg { rotate: -45deg; color: var(--accent-ink); }
-  }
+  /* CTA band */
+  .cta-band { position: relative; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 32px; margin-top: 120px; padding: 40px; border-radius: 32px; background: var(--warm); }
+  .cta-band::after { content: ""; position: absolute; right: -120px; top: -160px; width: 460px; height: 460px; border-radius: 50%; background: radial-gradient(circle, rgb(255 255 255 / 0.55), transparent 65%); }
+  .cta-band h2 { font-size: clamp(2rem, 4vw, 3.4rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1.05; }
+  .cta-band p { margin-top: 14px; color: var(--ink-2); font-size: 17px; max-width: 44ch; }
+  .cta-band .btn { margin-top: 26px; }
+  .mini-dash { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 14px; border-radius: 22px; background: rgb(255 255 255 / 0.9); box-shadow: var(--shadow-3); }
+  .mini-dash .md { padding: 12px; border-radius: 14px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); font-size: 12px; }
+  .mini-dash .md b { display: block; font-size: 24px; letter-spacing: -0.03em; }
+  .mini-dash .md.wide { grid-column: 1 / -1; display: grid; gap: 6px; }
+  .mini-dash .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
-  /* closing */
-  .closing { display: grid; justify-items: start; gap: 28px; padding-block: 140px 80px; }
-  .closing h2 { font-size: clamp(3rem, 10vw, 10rem); font-weight: 700; letter-spacing: -0.06em; line-height: 0.9; }
-  .closing h2 .accent { color: var(--accent-ink); }
-  .magnetic { transition: translate 300ms var(--ease-ui), scale 150ms ease-out; }
-  footer.site-foot { padding-block: 36px calc(36px + env(safe-area-inset-bottom, 0px)); background: var(--footer-bg); color: var(--footer-fg); font-size: var(--t-sm); }
-  footer .cols { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: center; }
-  footer .brand { color: #fff; }
+  footer.site-foot { margin-top: 120px; padding-block: 56px calc(32px + env(safe-area-inset-bottom, 0px)); background: #18181b; color: #d4d4d8; font-size: var(--t-sm); }
+  footer .grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; }
+  footer h4 { margin-bottom: 12px; color: #a1a1aa; font-size: var(--t-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+  footer .tag { font-size: clamp(1.6rem, 2.6vw, 2.2rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.15; color: #fff; }
+  footer .tag span { color: #a1a1aa; }
   footer a { color: #f4f4f5; text-decoration: none; }
-  footer nav { display: flex; flex-wrap: wrap; gap: 6px 22px; }
+  footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  footer .base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 48px; padding-top: 20px; border-top: 1px solid #27272a; color: #a1a1aa; font-size: var(--t-xs); }
 
   .signin-form { display: grid; gap: 14px; }
   .signin-note { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r-sm); background: var(--warn-bg); color: var(--warn); font-size: var(--t-xs); font-weight: 600; }
   .dialog { overscroll-behavior: contain; }
 
-  @media (max-width: 1000px) {
-    .site-head nav { display: none; }
-    .site-head .bar { grid-template-columns: 1fr auto; }
-    .hero-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .hero-row, .story, .split { grid-template-columns: minmax(0, 1fr); }
-    .hero-row .ctas { justify-content: flex-start; }
-    .sticky { position: relative; top: 0; order: -1; }
-    .step { min-height: 0; padding-bottom: 32px; }
-    .sec-head { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-    .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .b-wide, .b-mid, .b-third { grid-column: span 2; }
-    .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .numbers div:nth-child(3) { padding-left: 0; border-left: 0; }
-    .rows li { grid-template-columns: 48px minmax(0, 1fr) 32px; }
-    .rows p { grid-column: 2; }
+  @media (max-width: 1100px) {
+    .rail { display: none; }
+    .hero-foot { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); }
+    .proof { display: none; }
   }
-  @media (max-width: 680px) {
-    .grid-3 { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 900px) {
+    .hero { height: auto; max-height: none; min-height: 0; }
+    .nav nav { display: none; }
+    .nav { grid-template-columns: 1fr auto; padding: 18px 18px 0; }
+    .hero-main { grid-template-columns: minmax(0, 1fr); padding: 28px 18px 8px; }
+    .hero-visual { height: 360px; }
+    .hero-foot { grid-template-columns: minmax(0, 1fr); padding: 0 18px 18px; }
+    .float-chip { display: none; }
+    .head-row, .statement-top, .proof-split, .cta-band { grid-template-columns: minmax(0, 1fr); }
+    .head-row p { justify-self: start; }
+    .outcomes, .steps4 { grid-template-columns: minmax(0, 1fr); }
     .bento { grid-template-columns: minmax(0, 1fr); }
-    .b-wide, .b-mid, .b-third { grid-column: auto; }
-    .witness .facts { grid-template-columns: minmax(0, 1fr); }
-    #bench .bench-modes { top: 10px; }
-    #bench .iso-plate-corner[data-corner="hint"], #bench .iso-plate-corner[data-corner="title"] { display: none; }
+    .c5, .c4, .c3, .c7 { grid-column: auto; }
+    footer .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .stats { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .stats div + div { border-left: 0; }
+    .watch { display: none; }
+    .facts { grid-template-columns: minmax(0, 1fr); }
+    .cta-band { padding: 26px; }
+    .mark-stage { height: 260px; }
+    .lens { width: 180px; height: 180px; }
   }
 </style>
 </head>
 <body>
-<div class="mist" aria-hidden="true"></div>
 
-<header class="site-head" id="site-head">
-  <div class="wrap bar">
-    <a class="brand" href="#top" aria-label="Lumen home" style="text-decoration:none;color:inherit"><span class="brand-mark"><i data-lucide="scan-eye"></i></span>Lumen</a>
-    <nav aria-label="Sections">
-      <a href="#bench-sec">The bench</a>
-      <a href="#how">How it works</a>
-      <a href="#qnx">QNX lab</a>
-      <a href="#features">Workspace</a>
-      <a href="#boundaries">Boundaries</a>
-    </nav>
-    <div class="end">
-      <button class="btn btn-primary" data-open="signin"><i data-lucide="log-in"></i>Sign in</button>
+<div class="hero-shell">
+  <header class="hero" aria-labelledby="hero-title">
+    <span class="watermark" aria-hidden="true">LUMEN</span>
+    <div class="nav">
+      <a class="brand" href="#top" aria-label="Lumen home" style="text-decoration:none;color:inherit"><span class="brand-mark"><i data-lucide="scan-eye"></i></span>Lumen</a>
+      <nav aria-label="Main">
+        <a href="#top" aria-current="page">Home</a>
+        <a href="#why">Why Lumen</a>
+        <a href="#how">How it works</a>
+        <a href="#qnx">QNX lab</a>
+        <a href="#trust">Trust</a>
+      </nav>
+      <div class="end"><button class="btn btn-accent" data-open="signin">Open the lab<i data-lucide="arrow-right"></i></button></div>
     </div>
-  </div>
-</header>
 
-<main id="top">
-  <section class="hero wrap" aria-labelledby="hero-title">
-    <div class="hero-meta stagger">
-      <div style="--i:0"><span class="idx">(01)</span><b>Agentless</b>Nothing installed on a device</div>
-      <div style="--i:1"><span class="idx">(02)</span><b>Header-only</b>Payload cut before analysis</div>
-      <div style="--i:2"><span class="idx">(03)</span><b>Explainable</b>Versioned, deterministic rules</div>
-      <div style="--i:3"><span class="idx">(04)</span><b>Human-led</b>People make every decision</div>
-    </div>
-    <h1 class="display" id="hero-title">
-      <span class="line"><span style="--l:0">See the network.</span></span>
-      <span class="line"><span style="--l:1" class="accent">Never touch</span></span>
-      <span class="line"><span style="--l:2">the <span class="pill-word"><span class="live-dot" aria-hidden="true"></span>device.</span></span></span>
-    </h1>
-    <div class="hero-row stagger">
-      <p style="--i:0">Lumen watches the wire around medical-device labs, keeps only headers, and explains every signal for a person to judge. Built alongside a synthetic QNX 8.0 device.</p>
-      <div class="ctas" style="--i:1">
-        <button class="btn btn-primary btn-lg magnetic" data-open="signin">Open the lab<i data-lucide="arrow-right"></i></button>
-        <a class="btn btn-secondary btn-lg hint-bounce" href="#bench-sec">Watch the bench<i data-lucide="arrow-down"></i></a>
+    <div class="hero-main" id="top">
+      <div class="hero-copy stagger">
+        <span class="badge-pill" style="--i:0"><span class="tile"><i data-lucide="cpu"></i></span>Built alongside QNX 8.0</span>
+        <h1 id="hero-title" style="--i:1">Every device, seen.<br><span class="accent">Nothing installed.</span></h1>
+        <p style="--i:2">Lumen gives clinical engineering and security teams clear, explained visibility into medical-device networks, without agents, without payloads and without guesswork.</p>
+        <div class="ctas" style="--i:3">
+          <button class="btn btn-accent" data-open="signin">Open the live lab<i data-lucide="arrow-right"></i></button>
+          <a class="play-link" href="#how"><span class="ring"><i data-lucide="play"></i></span>See how it works</a>
+        </div>
       </div>
+      <div class="hero-visual">
+        <div id="bench" data-variant="bare"></div>
+        <div class="float-chip chip-a" aria-hidden="true"><span class="tile accent"><i data-lucide="shield-check"></i></span><div><b>0 B payload</b><small>stored, ever</small></div></div>
+        <div class="float-chip chip-b" aria-hidden="true"><span class="tile"><i data-lucide="siren"></i></span><div><b>NET-004 explained</b><small>rule, evidence, threshold</small></div></div>
+      </div>
+      <nav class="rail" aria-label="Jump to">
+        <a href="#why" aria-label="Why Lumen" data-tip="Why Lumen"><i data-lucide="eye"></i></a>
+        <a href="#how" aria-label="How it works" data-tip="How it works"><i data-lucide="activity"></i></a>
+        <a href="#trust" aria-label="Trust" data-tip="Trust"><i data-lucide="shield-check"></i></a>
+      </nav>
     </div>
-    <div class="bench-wrap" id="bench-sec">
-      <div id="bench"><div class="bench-fallback">Loading the bench figure…</div></div>
+
+    <div class="hero-foot stagger">
+      <a class="glass watch" href="#how" style="--i:4"><span class="thumb-art"><i data-lucide="play"></i></span><span><b>See it run</b><small>From device to decision in four steps</small></span></a>
+      <div class="glass stats" style="--i:5">
+        <div><span class="tile"><i data-lucide="package-x"></i></span><span><b>0</b><small>agents on devices</small></span></div>
+        <div><span class="tile"><i data-lucide="eye-off"></i></span><span><b>0 B</b><small>payload stored</small></span></div>
+        <div><span class="tile"><i data-lucide="list-checks"></i></span><span><b>8</b><small>explainable rules</small></span></div>
+      </div>
+      <a class="glass proof" href="#qnx" style="--i:6"><span><b>Proven on QNX 8.0</b><small>A real-time workload, watched from outside.</small></span><span class="go"><i data-lucide="chevron-right"></i></span></a>
+    </div>
+  </header>
+</div>
+
+<main>
+  <section class="block wrap statement" id="why" aria-labelledby="statement-title">
+    <div class="statement-top reveal">
+      <span class="eyebrow-dot">The blind spot</span>
+      <p>Infusion pumps, patient monitors and bedside devices can't run security software, and often aren't allowed to. <strong>So changes on the device network can go unnoticed</strong> until someone goes looking. Lumen looks for you, from the outside.</p>
+    </div>
+    <div class="mark-stage" aria-hidden="true"><span class="big">AGENTLESS</span><span class="lens"></span></div>
+    <div class="statement-foot reveal">
+      <div><h2 id="statement-title">Visibility that starts<br>at the wire</h2><p>One passive sensor on a mirror port. No installs, no firmware changes, no downtime for the devices you're responsible for.</p></div>
+      <a class="btn btn-primary btn-lg" href="#how">How it works<i data-lucide="arrow-right"></i></a>
     </div>
   </section>
 
-  <div class="words" aria-hidden="true">
-    <div class="words-track" id="words"></div>
+  <div class="outcomes-bg">
+    <section class="wrap" aria-labelledby="outcomes-title">
+      <div class="head-row reveal"><h2 id="outcomes-title">Why teams choose Lumen</h2><p><em>Clear answers</em> to the questions your team asks every week: what is this device talking to, why did this alert fire, and is patient data safe?</p></div>
+      <div class="outcomes">
+        <article class="oc reveal" style="--i:0">
+          <div class="vis" aria-hidden="true"><div class="flow-list"><div>QNX bedside simulator<span>udp/5683</span><span>214 B</span></div><div>Patient monitor demo<span>tcp/7400</span><span>1.2 KB</span></div><div>Telemetry hub demo<span>udp/123</span><span>76 B</span></div><div>Infusion pump demo<span>udp/53</span><span>96 B</span></div></div></div>
+          <div><h3>See every conversation</h3><p>Which device talks to what, on which port and how much, compared with what you approved.</p></div>
+          <a class="more" href="#how">Learn more<i data-lucide="arrow-up-right"></i></a>
+        </article>
+        <article class="oc hi reveal" style="--i:1">
+          <div class="vis" aria-hidden="true"><div class="why-card"><div class="row"><span class="badge b-med">Medium</span><b>NET-004 v1</b></div><b style="font-size:13px">Connection volume above the approved limit</b><div class="meter"><span class="fill"></span><span class="limit"></span></div><div class="row"><span>observed</span><b>69,064 B</b></div><div class="row"><span>approved</span><b>32,768 B</b></div></div></div>
+          <div><h3>Every alert explains itself</h3><p>A versioned rule, the evidence behind it and the threshold it crossed. No black box, no guessing.</p></div>
+          <button class="btn" data-open="signin">Try it in the lab<i data-lucide="arrow-right"></i></button>
+        </article>
+        <article class="oc reveal" style="--i:2">
+          <div class="vis" aria-hidden="true"><div class="pk"><span class="h1">Eth</span><span class="h2">IPv4</span><span class="h3">UDP</span><span class="pl">payload</span></div><div class="pk-note"><span>headers kept</span><span>payload_bytes 0</span></div></div>
+          <div><h3>Patient data stays out</h3><p>Every frame is cut at its header before analysis. Anything with payload left is refused at the door.</p></div>
+          <a class="more" href="#trust">Learn more<i data-lucide="arrow-up-right"></i></a>
+        </article>
+      </div>
+    </section>
   </div>
+
+  <section class="block wrap" aria-labelledby="roles-title">
+    <div class="head-row reveal"><h2 id="roles-title">Built for the people<br>who keep devices running</h2><p>One shared view for clinical engineering, security and audit, each with the detail they need and nothing they don't.</p></div>
+    <div class="bento">
+      <article class="bc blue c5 reveal">
+        <div><span class="tag">Clinical engineering</span><h3 style="margin-top:8px">Know when a device starts behaving differently</h3></div>
+        <div class="spark" aria-hidden="true"><svg viewBox="0 0 300 90" preserveAspectRatio="none"><path class="area" d="M0 70 L40 62 L80 66 L120 48 L160 54 L200 30 L240 40 L300 18 L300 90 L0 90 Z"/><path class="ln" d="M0 70 L40 62 L80 66 L120 48 L160 54 L200 30 L240 40 L300 18"/></svg></div>
+        <p>Baselines show what normal looks like for each device. New peers, new ports and volume changes stand out.</p>
+      </article>
+      <article class="bc c4 reveal" style="--i:1">
+        <div><span class="tag">Security analysts</span><h3 style="margin-top:8px">Investigate with evidence, not hunches</h3></div>
+        <div class="bars" aria-hidden="true"><i style="height:40%;--k:0"></i><i style="height:62%;--k:1"></i><i style="height:48%;--k:2"></i><i style="height:80%;--k:3"></i><i style="height:56%;--k:4"></i><i style="height:92%;--k:5"></i><i style="height:70%;--k:6"></i></div>
+        <p>Every signal links to the records behind it, with severity and confidence kept separate.</p>
+      </article>
+      <article class="bc pink c3 reveal" style="--i:2">
+        <div><span class="tag">Live lab</span><h3 style="margin-top:8px">Try it on a real QNX workload</h3></div>
+        <p>Sign in to the synthetic lab and switch the device into burst mode yourself.</p>
+        <button class="btn btn-white" data-open="signin">Open the lab</button>
+      </article>
+      <article class="bc c4 reveal">
+        <div><span class="tag">Coverage</span><h3 style="margin-top:8px">Gaps you can trust</h3></div>
+        <div class="gauge" aria-hidden="true"><svg viewBox="0 0 200 110"><path class="track" d="M 20 100 A 80 80 0 0 1 180 100" pathLength="100"/><path class="val" d="M 20 100 A 80 80 0 0 1 180 100" pathLength="100"/><text x="100" y="92" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:24px;font-family:var(--font-ui)">1 of 2</text></svg></div>
+        <p>When a sensor goes quiet, Lumen calls it a gap. Silence is never shown as safe.</p>
+      </article>
+      <article class="bc c3 reveal" style="--i:1">
+        <div><span class="tag">Audit</span><h3 style="margin-top:8px">A history no one can quietly edit</h3></div>
+        <div class="chain" aria-hidden="true"><span class="blk">#98</span><i data-lucide="chevron-right"></i><span class="blk">#99</span><i data-lucide="chevron-right"></i><span class="blk new">#100</span></div>
+        <p>Hash-chained, anchored to write-once storage.</p>
+      </article>
+      <article class="bc c5 reveal" style="--i:2">
+        <div><span class="tag">Human-led</span><h3 style="margin-top:8px">Your team makes every call</h3></div>
+        <ol style="display:grid;gap:8px;margin:0;padding-left:18px;color:var(--ink-2);font-size:14px"><li>Lumen raises an explained signal</li><li>An analyst reviews the evidence</li><li>The decision is recorded, with a reason</li></ol>
+        <p>Optional AI drafts never create facts, change severity or close anything.</p>
+      </article>
+    </div>
+  </section>
 
   <section class="block wrap" id="how" aria-labelledby="how-title">
-    <div class="sec-head reveal"><span class="idx">(05) How it works</span><div><h2 id="how-title">Follow one frame from the device to a decision</h2><p>Scroll through the five stages. The output on the right is what each stage produces in the lab.</p></div></div>
-    <div class="story">
-      <div class="steps" id="steps">
-        <span class="rail" id="rail" aria-hidden="true"></span>
-        <article class="step on" data-step="0"><span class="idx">Stage 1</span><h3>A synthetic QNX 8.0 device talks</h3><p>Real-time threads send telemetry, heartbeats, NTP and DNS for reserved names inside the QEMU network. It is not a medical device.</p></article>
-        <article class="step" data-step="1"><span class="idx">Stage 2</span><h3>A tap copies frames, outside the device</h3><p>QEMU copies the guest's frames like a SPAN port on a virtual switch. Lumen runs no code on the device.</p></article>
-        <article class="step" data-step="2"><span class="idx">Stage 3</span><h3>The payload is cut off</h3><p>Every frame is trimmed at the end of its transport header. The file is refused unless zero payload bytes remain.</p></article>
-        <article class="step" data-step="3"><span class="idx">Stage 4</span><h3>Zeek writes connection metadata</h3><p>A digest-pinned Zeek reads the sanitized capture. Byte counts come from header length fields.</p></article>
-        <article class="step" data-step="4"><span class="idx">Stage 5</span><h3>Lumen explains, a person decides</h3><p>A versioned rule compares the connection with its approved baseline and opens an investigative signal, not a verdict.</p></article>
-      </div>
-      <div class="sticky">
-        <div class="card evidence">
-          <div class="evidence-top"><b id="ev-title">Device output</b><span class="chip" id="ev-chip">recorded lab output</span></div>
-          <div class="term" id="ev-term" aria-live="polite"></div>
-          <div class="evidence-foot" id="ev-foot"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="block wrap" id="why" aria-labelledby="why-title">
-    <div class="sec-head reveal"><span class="idx">(06) Why agentless</span><div><h2 id="why-title">Medical devices can't carry your tooling</h2></div></div>
-    <div class="grid-3">
-      <article class="card why reveal" style="--i:0">
-        <div class="micro m-install" aria-hidden="true">
-          <div class="row"><i data-lucide="package-x"></i>Install monitoring agent on bedside-sim?</div>
-          <button class="btn btn-secondary btn-sm" disabled tabindex="-1">Install</button>
-          <span class="badge b-recent">Target image unchanged</span>
-        </div>
-        <h3>No room for an agent</h3><p>Nothing is installed on a device and no firmware image changes.</p>
-      </article>
-      <article class="card why reveal" style="--i:1">
-        <div class="micro m-gap" aria-hidden="true">
-          <svg viewBox="0 0 300 80" preserveAspectRatio="none"><path d="M0 44 L30 44 L40 20 L50 64 L60 44 L100 44 L110 18 L120 68 L130 44 L170 44 L300 44"/></svg>
-          <span class="badge b-unknown">Telemetry gap</span>
-        </div>
-        <h3>Silence is not safety</h3><p>When data stops, Lumen calls it a visibility gap, never a clean bill.</p>
-      </article>
-      <article class="card why reveal" style="--i:2">
-        <div class="micro m-packet" aria-hidden="true">
-          <div class="pk"><span class="h1">Eth</span><span class="h2">IPv4</span><span class="h3">UDP</span><span class="pl">payload</span></div>
-          <div class="out"><span>header only</span><span>payload_bytes: 0</span></div>
-        </div>
-        <h3>Payloads stay private</h3><p>Frames are cut at the transport header before anything is analysed.</p>
-      </article>
-    </div>
-  </section>
-
-  <section class="block wrap" aria-label="Lumen in numbers">
-    <div class="numbers reveal">
-      <div><strong data-count="0">0</strong><span>agents installed on a device</span></div>
-      <div><strong><span data-count="0">0</span> B</strong><span>packet payload stored</span></div>
-      <div><strong data-count="8">8</strong><span>explainable rule families</span></div>
-      <div><strong><span data-count="30">30</span> s</strong><span>volume evaluation window</span></div>
+    <div class="head-row reveal"><h2 id="how-title">From mirror port to decision,<br>in four steps</h2><p>Lumen sits beside the network, never on the devices. Here is everything that happens in between.</p></div>
+    <div class="steps4">
+      <article class="s4 reveal" style="--i:0"><span class="n">01</span><span class="tile"><i data-lucide="split"></i></span><h3>Mirror</h3><p>A passive sensor receives a copy of device traffic from a mirror port. Devices are never touched.</p></article>
+      <article class="s4 reveal" style="--i:1"><span class="n">02</span><span class="tile"><i data-lucide="scissors"></i></span><h3>Strip</h3><p>Every frame is cut at its header. Payload never reaches analysis, storage or the cloud.</p></article>
+      <article class="s4 reveal" style="--i:2"><span class="n">03</span><span class="tile"><i data-lucide="list-checks"></i></span><h3>Explain</h3><p>Deterministic, versioned rules compare behaviour with approved baselines and show their working.</p></article>
+      <article class="s4 reveal" style="--i:3"><span class="n">04</span><span class="tile"><i data-lucide="user-check"></i></span><h3>Decide</h3><p>Your team reviews the evidence and records the outcome in an audited investigation.</p></article>
     </div>
   </section>
 
   <section class="block wrap" id="qnx" aria-labelledby="qnx-title">
-    <div class="split">
+    <div class="proof-split">
       <div class="reveal">
-        <span class="idx">(07) Built alongside QNX 8.0</span>
-        <h2 id="qnx-title" style="margin-top:14px;font-size:clamp(2.1rem,4.4vw,3.8rem);letter-spacing:-0.045em;line-height:1">A real QNX workload, watched from the outside</h2>
-        <p style="margin-top:16px;color:var(--ink-2);font-size:18px">A small C program built with QNX qcc runs in a QNX 8.0 VM. Lumen runs no code on it.</p>
-        <ul class="checks">
-          <li><span class="tile accent"><i data-lucide="timer"></i></span><div><b>Timer pulses</b><span>A 10 Hz sampler driven by ChannelCreate and MsgReceivePulse.</span></div></li>
-          <li><span class="tile accent"><i data-lucide="layers"></i></span><div><b>Real-time priorities</b><span>SCHED_RR threads at 30, 20, 15 and 10, confirmed with pidin.</span></div></li>
-          <li><span class="tile accent"><i data-lucide="file-cog"></i></span><div><b>Resource manager</b><span>Switch lab scenarios through /dev/lumen-sim.</span></div></li>
-        </ul>
+        <span class="eyebrow-dot">Proof, not promises</span>
+        <h2 id="qnx-title" style="margin-top:14px">Proven on a real QNX 8.0 workload</h2>
+        <p>We built a synthetic bedside device in C for QNX 8.0, ran it under QEMU and pointed Lumen at its traffic. It caught a new port and a volume burst, using headers alone.</p>
+        <div class="facts"><div><b>NET-002</b><small>new port raised</small></div><div><b>NET-004</b><small>volume burst raised</small></div><div><b>0 B</b><small>payload kept</small></div></div>
       </div>
       <div class="window reveal" style="--i:2">
         <div class="window-bar"><i></i><i></i><i></i><span style="margin-left:8px">root@lumen-qnx (synthetic lab)</span></div>
@@ -357,77 +404,42 @@
     </div>
   </section>
 
-  <section class="block wrap" id="features" aria-labelledby="features-title">
-    <div class="sec-head reveal"><span class="idx">(08) Inside the workspace</span><div><h2 id="features-title">Evidence first, opinions never</h2></div></div>
-    <div class="bento">
-      <article class="card b-wide reveal">
-        <h3>Alerts that explain themselves</h3>
-        <div class="witness" aria-label="Example rule witness, synthetic">
-          <div class="top"><span class="badge b-med">Medium</span><b>Connection volume above the approved limit</b><span class="muted">NET-004 v1</span></div>
-          <div class="meter" aria-hidden="true"><span class="fill"></span><span class="limit"></span></div>
-          <div class="facts"><div>Observed<b>69,064 B</b></div><div>Approved limit<b>32,768 B</b></div><div>Basis<b>header-derived</b></div></div>
-        </div>
-        <p>Severity, evidence confidence and identity confidence stay separate fields.</p>
-      </article>
-      <article class="card b-mid reveal" style="--i:1">
-        <h3>Visibility gaps</h3>
-        <div class="gauge" aria-label="1 of 2 sensors with recent heartbeat">
-          <svg viewBox="0 0 200 110"><path class="track" d="M 20 100 A 80 80 0 0 1 180 100" pathLength="100"/><path class="val" d="M 20 100 A 80 80 0 0 1 180 100" pathLength="100"/><text x="100" y="92" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:24px;font-family:var(--font-ui)">1 of 2</text></svg>
-        </div>
-        <p>Sensor contact confirms receipt, not coverage.</p>
-      </article>
-      <article class="card b-third reveal">
-        <h3>Topology at a glance</h3>
-        <div class="topo" aria-hidden="true">
-          <svg viewBox="0 0 260 150">
-            <path class="link" d="M60 75 C 95 75, 95 40, 130 40"/><path class="link" d="M60 75 C 95 75, 95 110, 130 110"/><path class="link" d="M170 40 C 200 40, 200 30, 220 30"/><path class="link" d="M170 40 C 200 40, 200 70, 220 70"/><path class="link" d="M170 110 C 200 110, 200 120, 220 120"/>
-            <rect class="nd" x="10" y="60" width="50" height="30" rx="8"/><text x="35" y="79" text-anchor="middle">sensor</text>
-            <rect class="nd" x="130" y="25" width="40" height="30" rx="8"/><text x="150" y="44" text-anchor="middle">seg A</text>
-            <rect class="nd" x="130" y="95" width="40" height="30" rx="8"/><text x="150" y="114" text-anchor="middle">seg B</text>
-            <circle class="nd" cx="232" cy="30" r="11"/><circle class="nd" cx="232" cy="70" r="11"/><circle class="nd" cx="232" cy="120" r="11"/>
-          </svg>
-        </div>
-        <p>Sensors, segments and devices, with alert counts per node.</p>
-      </article>
-      <article class="card b-third reveal" style="--i:1">
-        <h3>Human investigations</h3>
-        <ol class="tl"><li>Investigation opened<small>analyst · 09:12 UTC</small></li><li>NET-004 alert attached<small>analyst · 09:14 UTC</small></li><li>Note: lab burst scenario<small>analyst · 09:20 UTC</small></li></ol>
-        <p>Notes and status changes stay in an append-only history.</p>
-      </article>
-      <article class="card b-third reveal" style="--i:2">
-        <h3>Tamper-evident audit</h3>
-        <div class="chain" aria-hidden="true"><span class="blk">#98 3f1a…</span><i data-lucide="chevron-right"></i><span class="blk">#99 b07c…</span><i data-lucide="chevron-right"></i><span class="blk new">#100 e42d…</span></div>
-        <p>Each audit event is hash-chained and anchored to write-once storage.</p>
-      </article>
-    </div>
-  </section>
+  <section class="block wrap" id="trust" aria-labelledby="trust-title">
+    <div class="head-row reveal"><h2 id="trust-title">Designed to do less,<br>on purpose</h2><p>The safest monitoring tool is one that can't change anything. These limits are built in, not configurable.</p></div>
+    <ul class="principles reveal" style="list-style:none;margin:0;padding:0">
+      <li><i data-lucide="package-x"></i>No agents on devices</li>
+      <li><i data-lucide="eye-off"></i>No payload, ever</li>
+      <li><i data-lucide="ban"></i>No blocking or remote control</li>
+      <li><i data-lucide="stethoscope"></i>No clinical decisions</li>
+      <li><i data-lucide="bot"></i>No AI verdicts</li>
+      <li><i data-lucide="radar"></i>Silence reported as a gap</li>
+      <li><i data-lucide="flask-conical"></i>Synthetic lab data only</li>
+    </ul>
 
-  <section class="block wrap" id="boundaries" aria-labelledby="never-title">
-    <div class="sec-head reveal"><span class="idx">(09) Boundaries</span><div><h2 id="never-title">What Lumen will never do</h2><p>Alerts are investigative signals, not confirmed compromise. Synthetic lab data only.</p></div></div>
-    <ol class="rows reveal">
-      <li><span class="idx">01</span><h3>Install an agent</h3><p>No software on devices and no target image changes.</p><i data-lucide="arrow-up-right"></i></li>
-      <li><span class="idx">02</span><h3>Read packet payloads</h3><p>Payloads are never inspected, stored or forwarded.</p><i data-lucide="arrow-up-right"></i></li>
-      <li><span class="idx">03</span><h3>Block, isolate or reboot</h3><p>Observation only. No remote command reaches a device.</p><i data-lucide="arrow-up-right"></i></li>
-      <li><span class="idx">04</span><h3>Make clinical calls</h3><p>No clinical interpretation, compliance or certification claim.</p><i data-lucide="arrow-up-right"></i></li>
-      <li><span class="idx">05</span><h3>Let AI decide</h3><p>Optional drafts never create facts, change severity or close alerts.</p><i data-lucide="arrow-up-right"></i></li>
-    </ol>
-  </section>
-
-  <section class="closing wrap" aria-labelledby="cta-title">
-    <span class="idx">(10) Open the synthetic lab</span>
-    <h2 id="cta-title">Light on<br><span class="accent">blind spots.</span></h2>
-    <div style="display:flex;gap:12px;flex-wrap:wrap">
-      <button class="btn btn-primary btn-lg magnetic" data-open="signin">Sign in to the lab<i data-lucide="arrow-right"></i></button>
-      <a class="btn btn-secondary btn-lg" href="index.html">View the design system</a>
+    <div class="cta-band reveal">
+      <div class="mini-dash" aria-hidden="true">
+        <div class="md"><span class="muted">Retained alerts</span><b>7</b><span class="badge b-med">4 medium</span></div>
+        <div class="md"><span class="muted">Sensors in contact</span><b>1 of 2</b><span class="badge b-unknown">1 gap</span></div>
+        <div class="md wide"><div class="row"><b style="font-size:13px">Connection volume above the approved limit</b><span class="badge b-med">Medium</span></div><div class="meter"><span class="fill"></span><span class="limit"></span></div></div>
+      </div>
+      <div style="position:relative;z-index:1">
+        <h2>Bring light to your device network</h2>
+        <p>Open the synthetic lab and explore alerts, topology and investigations built from a real QNX 8.0 workload.</p>
+        <button class="btn btn-primary btn-lg" data-open="signin">Open the live lab<i data-lucide="arrow-right"></i></button>
+      </div>
     </div>
   </section>
 </main>
 
 <footer class="site-foot">
-  <div class="wrap cols">
-    <div style="display:grid;gap:8px"><span class="brand"><span class="brand-mark"><i data-lucide="scan-eye"></i></span>Lumen</span><span>Agentless network visibility. Synthetic metadata only.</span></div>
-    <nav aria-label="Footer"><a href="#how">How it works</a><a href="#qnx">QNX lab</a><a href="#boundaries">Security and boundaries</a><a href="index.html">Design system</a></nav>
-    <span>Apache-2.0</span>
+  <div class="wrap">
+    <div class="grid">
+      <div style="display:grid;gap:16px;align-content:start"><p class="tag">Light on blind spots.<br><span>Nothing installed.</span></p></div>
+      <div><h4>Product</h4><ul><li><a href="#why">Why Lumen</a></li><li><a href="#how">How it works</a></li><li><a href="#qnx">QNX lab</a></li></ul></div>
+      <div><h4>Trust</h4><ul><li><a href="#trust">Security and boundaries</a></li><li><a href="index.html">Design system</a></li></ul></div>
+      <div><h4>Project</h4><ul><li>QNX Global Hackathon 2026</li><li>Apache-2.0</li></ul></div>
+    </div>
+    <div class="base"><span>Lumen · synthetic lab metadata only · not a clinical or certified product</span><span>Investigative signals, not confirmed compromise</span></div>
   </div>
 </footer>
 
@@ -454,48 +466,8 @@
 <script src="bench-figure.js"></script>
 <script>
 (function () {
-  const { reduce, $, $$ } = window.Lumen;
+  const { reduce, $ } = window.Lumen;
   Lumen.icons();
-  const hoverable = matchMedia("(hover: hover)").matches;
-
-  /* header gains a surface once the page scrolls */
-  const head = $("#site-head");
-  const onScroll = () => head.classList.toggle("scrolled", scrollY > 8);
-  addEventListener("scroll", onScroll, { passive: true }); onScroll();
-
-  /* oversized word marquee */
-  const words = ["Agentless", "Header-only", "Explainable", "Human-led", "Synthetic lab", "QNX 8.0"];
-  const one = words.map((w) => `<span>${w}</span><i>✦</i>`).join("");
-  $("#words").innerHTML = one + (reduce ? "" : one);
-
-  /* pinned walk-through: the step in the middle of the viewport drives the evidence card */
-  const stages = [
-    { t: "Device output", chip: "recorded lab output", term: '<span class="c">#</span> echo burst &gt; /dev/lumen-sim\n<span class="c">#</span> cat /dev/lumen-sim\nlumen-sim synthetic=1 v1 mode=burst uptime_s=11\n  packets_sent=59 … mode_changes=1', foot: ["QNX 8.0", "SCHED_RR 30 / 20 / 15 / 10"] },
-    { t: "Hypervisor tap", chip: "lab only", term: '<span class="d">(qemu)</span> object_add filter-dump,id=lumentap,\n        netdev=n0,file=raw.pcap,maxlen=128\n<span class="d"># raw dump stays in an ignored lab folder</span>', foot: ["outside the guest", "no agent"] },
-    { t: "Sanitizer manifest", chip: "payload_bytes 0", term: '{\n  "packet_count": 1169,\n  <span class="w">"payload_bytes": 0</span>,\n  "lab_only": true,\n  "synthetic": true,\n  "sha256": "71ebd9ef7984cfa7…"\n}', foot: ["refuses on any payload", "sha256 recorded"] },
-    { t: "Zeek conn.log", chip: "header-derived bytes", term: '<span class="d">id.orig_h   id.resp_h  proto  service</span>\n10.0.2.15   10.0.2.2   udp    -\n<span class="d">orig_bytes</span> 69064\n<span class="d"># sizes from IP/UDP length fields, not content</span>', foot: ["pinned Zeek 9.0.1", "conn.log only"] },
-    { t: "Lumen signal", chip: "investigative signal", term: '<span class="w">NET-004 v1</span>  severity=medium\nobserved 69,064 B &gt; approved 32,768 B\nevidence=high  identity=high\n<span class="d"># a signal for a person, not a verdict</span>', foot: ["deterministic", "versioned rule"] },
-  ];
-  const steps = $$(".step");
-  const evTerm = $("#ev-term"), evTitle = $("#ev-title"), evChip = $("#ev-chip"), evFoot = $("#ev-foot"), rail = $("#rail");
-  let current = -1, swapTimer = 0;
-  function stage(i) {
-    if (i === current) return;
-    current = i;
-    steps.forEach((s, j) => s.classList.toggle("on", j <= i));
-    const s = stages[i];
-    const apply = () => {
-      evTitle.textContent = s.t; evChip.textContent = s.chip; evTerm.innerHTML = s.term;
-      evFoot.innerHTML = s.foot.map((f) => `<span class="chip">${f}</span>`).join("");
-      evTerm.classList.remove("swap");
-    };
-    clearTimeout(swapTimer);
-    if (reduce || !evTerm.innerHTML) apply(); else { evTerm.classList.add("swap"); swapTimer = setTimeout(apply, 180); }
-    rail.style.height = steps[i].offsetTop + 14 + "px";
-  }
-  stage(0);
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) stage(Number(e.target.dataset.step)); }), { rootMargin: "-45% 0px -50% 0px" });
-  steps.forEach((s) => io.observe(s));
 
   /* QNX terminal: verbatim from docs/qnx-lab-evidence.md (recorded 2026-11-30); columns trimmed only */
   const qnx = [
@@ -528,18 +500,6 @@
       setTimeout(next, 300);
     });
     Lumen.watch(qt);
-  }
-
-  /* magnetic buttons: follow the pointer a few pixels, ease back on leave */
-  if (hoverable && !reduce) {
-    $$(".magnetic").forEach((b) => {
-      b.addEventListener("pointermove", (e) => {
-        const r = b.getBoundingClientRect();
-        const x = (e.clientX - r.left - r.width / 2) * 0.18, y = (e.clientY - r.top - r.height / 2) * 0.28;
-        b.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
-      });
-      b.addEventListener("pointerleave", () => (b.style.translate = "0 0"));
-    });
   }
 
   /* sign-in (template only) */

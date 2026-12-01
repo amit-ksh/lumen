@@ -387,6 +387,8 @@ const extraCss = `
 .bench-modes button[aria-pressed="true"]{background:var(--anatomy-strong);color:var(--anatomy-card)}
 `;
 const fragment = `<div class="iso bench" data-theme="light" data-bench>${controls}${plate}</div>`;
+// bare variant for a hero: the machine, the traffic switch and a small live readout, no card chrome
+const fragmentBare = `<div class="iso bench bench-bare" data-theme="light" data-bench>${controls}<div class="iso-stage" tabindex="0" role="img" aria-label="Header-only bench. Arrow keys switch between normal and burst traffic.">${svg}</div><p class="bench-readout" data-readout>${NORMAL_B} B frame · ${HEADER_B} B read · 0 B stored</p></div>`;
 
 writeFileSync(join(OUT, "bench-preview.html"), k.pageHtml({ title: "Header-only bench", theme: "light", body: fragment, script: kitScript() + live, width: 820 }).replace("</style>", extraCss + "</style>"));
 const css = k.ISO_CSS + extraCss;
@@ -398,7 +400,7 @@ const js = `/* Lumen hero figure "Header-only bench" (Anatomy kit, MIT). Generat
   const style = document.createElement("style");
   style.textContent = ${JSON.stringify(css)};
   document.head.append(style);
-  host.innerHTML = ${JSON.stringify(fragment)};
+  host.innerHTML = host.dataset.variant === "bare" ? ${JSON.stringify(fragmentBare)} : ${JSON.stringify(fragment)};
 ${kitScript()}
 ${live}
 })();
