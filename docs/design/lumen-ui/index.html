@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="lumen-ds.css">
 <style>
   /* Reference layout: sticky header with the two templates one click away; a left index and
@@ -91,7 +91,6 @@
     <span class="grow"></span>
     <a class="btn btn-secondary btn-sm tpl-btn" href="landing.html"><i data-lucide="panels-top-left"></i><span>Landing</span></a>
     <a class="btn btn-primary btn-sm tpl-btn" href="dashboard.html"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
-    <button class="btn btn-icon btn-sm" data-theme-toggle></button>
   </div>
 </header>
 
@@ -109,7 +108,7 @@
     <section class="intro">
       <span class="eyebrow">Lumen · agentless network visibility</span>
       <h1 style="margin-top:8px">One calm system for the landing page and the workspace</h1>
-      <p>Frosted frame, white cards with hairline borders, ink-black pills for the active choice and a single teal accent. Severity and contact colours are semantic. Motion is used to show what changed and where to go next.</p>
+      <p>Frosted frame, white cards with hairline borders, ink-black pills for the active choice, a pink brand accent and an indigo chart colour. Severity and contact colours are semantic. Motion is used to show what changed and where to go next.</p>
       <div class="tpl-links">
         <a class="card tpl" href="landing.html"><b><i data-lucide="panels-top-left"></i>Landing template</b><span>Split hero with a live product mockup, metadata ticker, pipeline walk-through, sign-in dialog.</span></a>
         <a class="card tpl" href="dashboard.html"><b><i data-lucide="layout-dashboard"></i>Dashboard template</b><span>Sidebar, segmented top bar, summary cards, trend chart, newest alerts, devices table, first-visit guide.</span></a>
@@ -125,11 +124,11 @@
       </div>
     </section>
 
-    <section class="sec" id="color"><header><h2>Colour</h2><p>Every value is a token with a light and a dark definition. Switch the theme in the header to compare.</p></header>
+    <section class="sec" id="color"><header><h2>Colour</h2><p>Light mode only. Every value is a token taken from the reference: near-white neutrals, ink-black for the active choice, pink for the brand, indigo for charts.</p></header>
       <div id="swatches"></div>
     </section>
 
-    <section class="sec" id="type"><header><h2>Typography</h2><p>Plus Jakarta Sans for interface and display, JetBrains Mono for identifiers, timestamps and rule IDs. Dates read as 1 Dec 2026, 10:42:04 UTC.</p></header>
+    <section class="sec" id="type"><header><h2>Typography</h2><p>Inter for everything, with tabular figures for numbers; a system monospace only for terminal output. Dates read as 1 Dec 2026, 10:42:04 UTC.</p></header>
       <div>
         <div class="type-row"><code>display · 800</code><span style="font-size:var(--t-display);font-weight:800;letter-spacing:-0.045em;line-height:1">See the network</span></div>
         <div class="type-row"><code>3xl · 40 · 800</code><span style="font-size:var(--t-3xl);font-weight:800;letter-spacing:-0.04em">Page heading</span></div>
@@ -139,7 +138,7 @@
         <div class="type-row"><code>md · 14 · 400</code><span>Body text explains evidence in plain words, about sixty-five characters per line.</span></div>
         <div class="type-row"><code>sm · 12.5 · 500</code><span style="font-size:var(--t-sm);color:var(--ink-3)">Label, helper and table text</span></div>
         <div class="type-row"><code>xs · 11 · 600 caps</code><span class="eyebrow">Eyebrow label</span></div>
-        <div class="type-row"><code>mono · 12.5</code><span class="mono">NET-004 v1 · 10.0.2.15 → 10.0.2.2 · 1 Dec 2026, 09:58:12 UTC</span></div>
+        <div class="type-row"><code>tabular · 12.5</code><span class="mono">NET-004 v1 · 10.0.2.15 → 10.0.2.2 · 1 Dec 2026, 09:58:12 UTC</span></div>
       </div>
     </section>
 
@@ -172,7 +171,7 @@
       <div class="icons" id="icon-grid"></div>
     </section>
 
-    <section class="sec" id="buttons"><header><h2>Buttons</h2><p>Primary is ink-black: one per view. Accent teal is for the landing call to action. Pressed buttons scale to 97%.</p></header>
+    <section class="sec" id="buttons"><header><h2>Buttons</h2><p>Primary is ink-black: one per view. Accent pink is for the brand and the landing call to action. Pressed buttons scale to 97%.</p></header>
       <div class="demo">
         <div class="row"><button class="btn btn-primary">Primary</button><button class="btn btn-accent">Accent</button><button class="btn btn-secondary">Secondary</button><button class="btn btn-ghost">Ghost</button><button class="btn btn-danger">Remove</button><button class="btn btn-primary" disabled>Disabled</button></div>
         <div class="row"><button class="btn btn-primary btn-sm">Small</button><button class="btn btn-primary">Default</button><button class="btn btn-primary btn-lg">Large</button><button class="btn btn-primary"><span class="spinner" aria-hidden="true"></span>Signing in…</button></div>
@@ -184,7 +183,7 @@
       <div class="demo"><div class="row"><div class="seg" role="tablist" data-seg aria-label="Example views"><button role="tab" aria-selected="true"><i data-lucide="layout-grid"></i>Overview</button><button role="tab" aria-selected="false"><i data-lucide="siren"></i>Alerts</button><button role="tab" aria-selected="false"><i data-lucide="monitor-smartphone"></i>Devices</button></div><div class="seg" data-seg aria-label="Range"><button aria-pressed="false">7d</button><button aria-pressed="true">14d</button><button aria-pressed="false">30d</button></div></div></div>
     </section>
 
-    <section class="sec" id="inputs"><header><h2>Inputs</h2><p>Labels sit above fields. Focus shows a teal ring. Errors say what to fix.</p></header>
+    <section class="sec" id="inputs"><header><h2>Inputs</h2><p>Labels sit above fields. Focus shows a pink ring. Errors say what to fix.</p></header>
       <div class="demo">
         <div class="three">
           <div class="field"><label for="d-ws">Workspace</label><input class="input" id="d-ws" value="synthetic-lab"><span class="hint">Given by your lab administrator</span></div>
@@ -292,7 +291,7 @@
     ["Surfaces", [["bg", "Page"], ["canvas", "Canvas"], ["surface", "Card"], ["surface-2", "Subtle"], ["line", "Hairline"], ["line-2", "Border"]]],
     ["Ink and accent", [["ink", "Ink"], ["ink-2", "Ink 2"], ["ink-3", "Ink 3"], ["active", "Active pill"], ["accent", "Accent"], ["accent-soft", "Accent soft"]]],
     ["Severity", [["sev-high", "High"], ["sev-high-bg", "High bg"], ["sev-med", "Medium"], ["sev-med-bg", "Medium bg"], ["sev-low", "Low"], ["sev-low-bg", "Low bg"]]],
-    ["State and charts", [["ok", "Recent / open"], ["warn", "Stale / review"], ["neutral", "Unknown / resolved"], ["chart-1", "Chart 1"], ["chart-2", "Chart 2"], ["banner-a", "Banner"]]],
+    ["State and charts", [["ok", "Recent contact"], ["warn", "Stale / review"], ["neutral", "Unknown / resolved"], ["chart-1", "Chart 1"], ["chart-2", "Chart 2"], ["banner-a", "Banner"]]],
   ];
   function paint() {
     const cs = getComputedStyle(document.documentElement);

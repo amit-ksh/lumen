@@ -6,7 +6,7 @@
 <title>Lumen Landing Template</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="lumen-ds.css">
 <style>
   /* Landing layout: split hero with a living product mockup, a metadata ticker, then one idea
@@ -73,7 +73,7 @@
   /* ticker */
   .ticker { overflow: hidden; padding-block: 14px; border-block: 1px solid var(--line); background: color-mix(in oklab, var(--surface) 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
   .ticker-track { display: flex; gap: 10px; width: max-content; }
-  .ticker .chip { gap: 8px; min-height: 30px; padding: 0 12px; border: 1px solid var(--line); background: var(--surface); font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+  .ticker .chip { gap: 8px; min-height: 30px; padding: 0 12px; border: 1px solid var(--line); background: var(--surface); font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ticker .chip b { color: var(--accent-ink); font-weight: 500; }
   @media (prefers-reduced-motion: no-preference) { .ticker-track { animation: marquee 48s linear infinite; } .ticker:hover .ticker-track { animation-play-state: paused; } @keyframes marquee { to { translate: -50% 0; } } }
   @media (prefers-reduced-motion: reduce) { .ticker-track { flex-wrap: wrap; width: auto; justify-content: center; } }
@@ -139,8 +139,8 @@
   .panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: center; margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--line); }
   .panel h3 { font-size: var(--t-xl); }
   .panel p { margin-top: 8px; color: var(--ink-2); }
-  .term { padding: 16px; border-radius: var(--r-md); background: #0b141e; color: #d6e2ee; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; min-height: 150px; white-space: pre-wrap; overflow-x: auto; }
-  .term .c { color: #7ee3ec; } .term .d { color: #8a9aab; } .term .w { color: #f6c46b; }
+  .term { padding: 16px; border-radius: var(--r-md); background: #18181b; color: #d6e2ee; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; min-height: 150px; white-space: pre-wrap; overflow-x: auto; }
+  .term .c { color: #f9a8d4; } .term .d { color: #a1a1aa; } .term .w { color: #fcd34d; }
   @media (prefers-reduced-motion: no-preference) { .panel-body.swap { animation: fade-up var(--d-3) var(--ease-out); } }
 
   /* QNX split */
@@ -151,10 +151,10 @@
   .checks b { display: block; }
   .checks span { color: var(--ink-2); font-size: var(--t-sm); }
   .window { overflow: hidden; border-radius: var(--r-lg); box-shadow: var(--shadow-3); }
-  .window-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: #121d29; color: #8a9aab; font-size: var(--t-xs); font-family: var(--font-mono); }
-  .window-bar i { width: 10px; height: 10px; border-radius: 50%; background: #2a3a4c; }
+  .window-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: #27272a; color: #a1a1aa; font-size: var(--t-xs); font-family: var(--font-mono); }
+  .window-bar i { width: 10px; height: 10px; border-radius: 50%; background: #3f3f46; }
   .window .term { border-radius: 0; min-height: 300px; }
-  .caret { display: inline-block; width: 8px; height: 1.1em; vertical-align: -2px; background: #7ee3ec; }
+  .caret { display: inline-block; width: 8px; height: 1.1em; vertical-align: -2px; background: #f9a8d4; }
   @media (prefers-reduced-motion: no-preference) { .caret { animation: blink 1s steps(1) infinite; } @keyframes blink { 50% { opacity: 0; } } }
 
   /* bento */
@@ -190,9 +190,8 @@
   .gauge .val { fill: none; stroke: var(--chart-1); stroke-width: 14; stroke-linecap: round; stroke-dasharray: 50 100; }
   @media (prefers-reduced-motion: no-preference) { .reveal.in .gauge .val { animation: arc 1.2s var(--ease-out) both; } @keyframes arc { from { stroke-dasharray: 0 100; } } }
   .theme-demo { padding: 14px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface-2); transition: background-color var(--d-4) var(--ease-out), color var(--d-4); }
-  .theme-demo.dark { background: #0f1923; color: #e8eef4; border-color: #1b2836; }
-  .theme-demo.dark .muted { color: #8c9aa8; }
-  .theme-demo .row { display: flex; align-items: center; justify-content: space-between; }
+    .theme-demo .row { display: flex; align-items: center; justify-content: space-between; }
+  body.paused .live-dot::after, body.paused .float-beat path { animation-play-state: paused; }
 
   /* boundaries */
   .never { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -202,11 +201,11 @@
   .never-note { margin-top: 18px; text-align: center; color: var(--ink-3); font-size: var(--t-sm); }
 
   /* closing band + footer */
-  .cta { position: relative; overflow: hidden; display: grid; justify-items: center; gap: 16px; margin-top: 110px; padding: 64px 24px; border-radius: 32px; background: linear-gradient(135deg, #0b1a33, #0f3b57 55%, #0b6e78); color: #fff; text-align: center; }
+  .cta { position: relative; overflow: hidden; display: grid; justify-items: center; gap: 16px; margin-top: 110px; padding: 64px 24px; border-radius: 32px; background: linear-gradient(135deg, #18181b, #2e1f33 60%, #5b1d3f); color: #fff; text-align: center; }
   .cta h2 { font-size: clamp(1.9rem, 3.4vw, 2.8rem); letter-spacing: -0.035em; }
-  .cta p { color: #b7d6dc; max-width: 46ch; }
+  .cta p { color: #e4d7df; max-width: 46ch; }
   .cta .btn-secondary { background: transparent; color: #fff; border-color: rgb(255 255 255 / 0.35); }
-  .cta::before { content: ""; position: absolute; width: 520px; height: 520px; right: -160px; top: -260px; border-radius: 50%; background: radial-gradient(circle, rgb(103 232 249 / 0.35), transparent 65%); }
+  .cta::before { content: ""; position: absolute; width: 520px; height: 520px; right: -160px; top: -260px; border-radius: 50%; background: radial-gradient(circle, rgb(244 114 182 / 0.4), transparent 65%); }
   @media (prefers-reduced-motion: no-preference) { .cta::before { animation: orbit 14s var(--ease-in-out) infinite alternate; } @keyframes orbit { to { translate: -240px 180px; } } }
   footer.site-foot { margin-top: 64px; padding-block: 40px calc(40px + env(safe-area-inset-bottom, 0px)); background: var(--footer-bg); color: var(--footer-fg); font-size: var(--t-sm); }
   footer .cols { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: center; }
@@ -259,7 +258,6 @@
       <a href="#boundaries">Boundaries</a>
     </nav>
     <div class="end">
-      <button class="btn btn-icon" data-theme-toggle data-tip="Theme"></button>
       <button class="btn btn-primary" data-open="signin"><i data-lucide="log-in"></i>Sign in</button>
     </div>
   </div>
@@ -427,7 +425,7 @@
         <div class="chain" aria-hidden="true"><span class="blk">#98 3f1a…</span><i data-lucide="chevron-right" class="arrow"></i><span class="blk">#99 b07c…</span><i data-lucide="chevron-right" class="arrow"></i><span class="blk new">#100 e42d…</span></div>
         <p>Each audit event is hash-chained and anchored to write-once storage.</p>
         <div class="theme-demo" id="theme-demo">
-          <div class="row"><span><b>Easy on the eyes</b><br><span class="muted" style="font-size:12px">Light and dark themes</span></span><label class="switch"><input type="checkbox" id="demo-dark" aria-label="Preview dark theme"></label></div>
+          <div class="row"><span><b>Live updates</b><br><span class="muted" style="font-size:12px">New records appear without a reload</span></span><label class="switch"><input type="checkbox" id="demo-live" checked aria-label="Live updates"></label></div>
         </div>
       </article>
     </div>
@@ -513,7 +511,7 @@
     while (feed.children.length > 6) feed.lastChild.remove();
   }
   for (let i = 0; i < 6; i++) addRow(false);
-  if (!reduce) setInterval(() => addRow(true), 1900);
+  if (!reduce) setInterval(() => { if (!document.body.classList.contains("paused")) addRow(true); }, 1900);
 
   /* ticker (duplicated for a seamless loop) */
   const items = [
@@ -589,7 +587,7 @@
   }
 
   /* theme demo switch flips only its own card */
-  $("#demo-dark").addEventListener("change", (e) => $("#theme-demo").classList.toggle("dark", e.target.checked));
+  $("#demo-live").addEventListener("change", (e) => document.body.classList.toggle("paused", !e.target.checked));
 
   /* sign-in (template only) */
   $("#signin-form").addEventListener("submit", (e) => {

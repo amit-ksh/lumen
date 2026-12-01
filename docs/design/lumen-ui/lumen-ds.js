@@ -38,12 +38,7 @@
     });
     Lumen.icons();
   }
-  try {
-    const saved = localStorage.getItem(THEME_KEY);
-    if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
-  } catch (e) {
-    /* storage unavailable */
-  }
+  /* light mode only: no stored theme is restored */
   document.addEventListener("click", (event) => {
     const btn = event.target.closest("[data-theme-toggle]");
     if (!btn) return;
@@ -203,7 +198,7 @@
   };
 
   document.addEventListener("DOMContentLoaded", () => {
-    applyTheme(currentTheme());
+    if (document.querySelector("[data-theme-toggle]")) applyTheme(currentTheme());
     $$(".reveal, [data-count]").forEach((el) => seen.observe(el));
     tickClocks();
     setInterval(tickClocks, 30000);
