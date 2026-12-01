@@ -122,7 +122,7 @@ Voice-over: "The limits: synthetic lab data only, no clinical claims, no payload
 
 Screen: README top or the landing hero with the repo URL as an end card.
 
-Caption: "Lumen. Apache-2.0. github.com/<owner>/<repo> (fill in)."
+Caption: "Lumen. Apache-2.0. github.com/amit-ksh/lumen"
 
 Voice-over: "Lumen: visibility for the networks of devices we cannot touch."
 

@@ -70,7 +70,7 @@ QNX Neutrino RTOS 8.0, QNX SDP 8.0 (`qcc`, GCC 12.2.0), C, QEMU/KVM, Zeek, Pytho
 
 ## Links
 
-- Repository (Apache-2.0): <fill in public repo URL>
+- Repository (Apache-2.0): https://github.com/amit-ksh/lumen
 - Demo video (YouTube, public, under 3 minutes): <fill in URL>
 - Run it: `docker compose -f infra/compose/demo.yaml up --build`, then http://127.0.0.1:3020
 
